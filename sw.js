@@ -1,5 +1,5 @@
 // keeps what was already opened, so the app also starts without a connection
-const V = 'app-18222d4b26', M = 'media1';
+const V = 'app-d2a9474919', M = 'media1';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('app-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

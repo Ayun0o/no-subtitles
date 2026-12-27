@@ -2,6 +2,7 @@
 const SLOW = 'steps(9)', feet = id => { const b = BOX[id] || [20, 20, 80, 100]; return `${(b[0] + b[2]) / 2}% ${Math.min(100, b[3])}%` };
 // pictures put together from figures already cut out, on the background of another one: [figure, where its middle stands (% of the width), shift down, size]
 const MIX = {
+  m_salle: { b: 't_salle', c: [] },
   m_momo: { b: 'f_stairs', c: [['f_market', 50, 0, 1]] }, m_momo2: { b: 'f_dog', c: [['f_market', 50, -17, .84], ['f_dog', 50, 3, .84]] }, m_feast: { b: 'f_table', c: [['f_bakery', 29, -4, .7], ['f_stairs', 50, -8, .8], ['f_market', 72, -2, .74], ['f_table', 50, 5, .74]] },
   m_kyoto: { b: 'x_kyoto', c: [['s_ruth', 35, 0, .82], ['s_roof', 66, 1, .84]] }, m_devinn: { b: 'k_inn', c: [['s_roof', 50, -10, .86], ['k_inn', 50, 27, 1.3]] }, m_two: { b: 'k_fumiko', c: [['s_ruth', 34, 0, .84], ['k_fumiko', 66, 1, .88]] }, m_devcafe: { b: 'k_fumiko', c: [['s_projector', 50, 0, 1]] }, m_victor: { b: 'x_kyoto', c: [['s_victor', 50, 0, 1.06]] }, m_noces: { b: 'f_maire', c: [['f_stairs', 37, -1, .9], ['f_colette2', 55, 3, .92]] },
   m_devroom: { b: 's_ruth', c: [['s_stoop', 50, 0, 1]] }, m_postduo: { b: 's_post', c: [['s_ruth', 34, -4, .82], ['s_roof', 66, -9, .84]] }, m_devtheo: { b: 's_roof', c: [['s_roof', 34, -12, .84], ['s_theo', 66, -10, .82]] }, m_devtheo2: { b: 's_cinema', c: [['s_projector', 33, -5, .82], ['s_theo', 66, -9, .82]] }, m_theoproj: { b: 's_cinema', c: [['s_theo', 50, 0, 1]] }, m_gerardmer: { b: 'f_mer', c: [['f_stairs', 50, 0, 1]] }

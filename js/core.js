@@ -161,7 +161,9 @@ const Voice = {
   }
 };
 // one door for every voice: the recording if there is one, the live voice otherwise
-const say = (id, text, o = {}) => id && Snd.has(id) ? Snd.play(id, o) : Voice.speak(text, o);
+// a sentence is played from its own recording, or from any recording of the same words; only the rest goes to the voice of the device
+const Take = { of(id, text, l = S.lang) { if (id && Snd.has(id)) return id; const k = text && window.SAID && SAID[l] && SAID[l][plain(text.replace(/\u00a0/g, ' '))]; return k && Snd.has(k) ? k : null } };
+const say = (id, text, o = {}) => { const k = Take.of(id, o.who ? '' : text, o.lang); return k ? Snd.play(k, o) : Voice.speak(text, o) };
 
 /* ---------- lines to choose from: each one can be heard before it is chosen ---------- */
 // data: what the button carries; id: its recording, when there is one
@@ -241,9 +243,11 @@ const AI = {
 };
 const parts = s => s.split('||').map(x => x.trim());
 const learner = () => S.lang === 'en'
-  ? `The learner is a Japanese woman of 30 who lives near Paris. She speaks everyday English at level ${lvText(L().lv)} on a scale where 1.0 is beginner, 2.0 is A2, 3.0 is B1, 4.0 is B2. She can hold a conversation, but lacks vocabulary, is not used to hearing fast speech, and makes typical Japanese-speaker mistakes. She is an intelligent adult: never childish, never gushing.`
-  : `The learner is a Japanese woman of 30 who lives near Paris. She is learning French, level ${lvText(L().lv)} on a scale where 1.0 is beginner, 2.0 is A2, 3.0 is B1. She needs it for daily life in France: shops, doctors, neighbours, paperwork, her dog. She is an intelligent adult: never childish, never gushing.`;
+  ? `The learner is a Japanese woman of 30 who lives near Paris. She speaks everyday English at level ${lvText(L().lv)} on a scale where 1.0 is beginner, 2.0 is A2, 3.0 is B1, 4.0 is B2. She can hold a conversation, but lacks vocabulary, is not used to hearing fast speech, and makes typical Japanese-speaker mistakes. She is an intelligent adult: never childish, never gushing.${wanted()}`
+  : `The learner is a Japanese woman of 30 who lives near Paris. She is learning French, level ${lvText(L().lv)} on a scale where 1.0 is beginner, 2.0 is A2, 3.0 is B1. She needs it for daily life in France: shops, doctors, neighbours, paperwork, her dog. She is an intelligent adult: never childish, never gushing.${wanted()}`;
 const LN = () => S.lang === 'fr' ? 'French' : 'English';
+// the words she starred, said again here and there by whoever talks with her
+const wanted = () => { const w = Object.values(L().cards).filter(c => c.x !== 1 && !c.x && c.en && c.en.length < 40).sort((a, b) => b.t - a.t).slice(0, 14).map(c => c.en); return w.length > 2 ? ` Words and expressions she chose to learn: ${w.join('; ')}. When it is natural, and never more than one per answer, use one of them.` : '' };
 
 /* ---------- mistakes Japanese speakers often make, caught without Claude ---------- */
 const TRAPS = [
@@ -282,13 +286,13 @@ function sheet(html, { onClose } = {}) {
 const levelSheet = after => { const w = sheet(`<h3>レベル</h3><p class="mut">答えに合わせて、少しずつ動きます。簡単すぎる、難しすぎると感じたら、自分で変えてください。</p><div class="dial"><button class="rb big" data-d="-.1" aria-label="下げる">${ic('minus')}</button><b class="lvn" data-lv></b><button class="rb big" data-d=".1" aria-label="上げる">${ic('plus')}</button></div><div class="lvbar"><i></i></div><p class="lvd"></p>`); const n = $('[data-lv]', w), p = () => { n.dataset.v = n.dataset.v || ''; roll(n, lvText(L().lv)); $('.lvbar i', w).style.width = (L().lv - 1) / 4 * 100 + '%'; const v = L().lv; $('.lvd', w).textContent = v < 1.6 ? 'ゆっくり、短い文で。' : v < 2 ? 'やさしい言葉で、少しずつ長く。' : v < 2.6 ? 'ふつうの会話を、少しゆっくりめに。' : v < 3.2 ? '自然な速さの会話。言い回しも出てきます。' : 'ネイティブどうしの話し方に近づきます。' }; p(); $('.dial', w).onclick = e => { const b = e.target.closest('[data-d]'); if (b) { setLevel(L().lv + +b.dataset.d); p(); after && after() } } };
 
 /* ---------- moving between screens ---------- */
-const VIEWS = {}; const ORDER = ['home', 'heard', 'pron', 'drill', 'words', 'ask', 'talk', 'story'];
+const VIEWS = {}; const ORDER = ['home', 'heard', 'pron', 'learn', 'test', 'themes', 'diary', 'drill', 'words', 'ask', 'talk', 'story'];
 const Nav = {
   cur: null, scr: 'home', busy: false,
   async go(name, { from, still, arg } = {}) {
     Snd.stop(); Mic.cut(); const old = this.cur, app = $('#view'), dir = ORDER.indexOf(name) - ORDER.indexOf(this.scr); if (old && old.leave) old.leave();
     const v = el(`<main class="scr" data-name="${name}" tabindex="-1"></main>`); app.append(v); document.body.dataset.scr = name; document.body.classList.remove('deep'); this.scr = name; this.cur = v;
-    VIEWS[name](v, arg); const en = S.lang === 'en', need = { drill: en ? ['en_f', 'en_m', 'oral_en', 'grab_en', 'listen', 'scenes_en', 'scenes_en2', 'more_en', 'scenes_en3', 'listen_en3'] : ['fr_f', 'fr_m', 'oral_fr', 'grab_fr', 'scenes_fr', 'scenes_fr2', 'more_fr', 'listen_fr', 'scenes_fr3', 'listen_fr3'], talk: en ? ['chat_en', 'talk_en', 'scenes_en', 'scenes_en2', 'scenes_en3'] : ['chat_fr', 'talk_fr', 'scenes_fr', 'scenes_fr2', 'scenes_fr3'], story: en ? ['dev', 'cast', 'ruth', 'cx'] : ['story_fr'] }[name]; if (need) setTimeout(() => Packs.warm(...need), 600); $$('#dock button').forEach(b => b.setAttribute('aria-current', b.dataset.go === name ? 'page' : 'false')); badge();
+    VIEWS[name](v, arg); const en = S.lang === 'en', need = { drill: en ? ['en_f', 'en_m', 'oral_en', 'grab_en', 'listen', 'scenes_en', 'scenes_en2', 'more_en', 'scenes_en3', 'listen_en3'] : ['fr_f', 'fr_m', 'oral_fr', 'grab_fr', 'scenes_fr', 'scenes_fr2', 'more_fr', 'listen_fr', 'scenes_fr3', 'listen_fr3'], talk: en ? ['chat_en', 'talk_en', 'scenes_en', 'scenes_en2', 'scenes_en3'] : ['chat_fr', 'talk_fr', 'scenes_fr', 'scenes_fr2', 'scenes_fr3'], story: en ? ['dev', 'cast', 'ruth', 'cx'] : ['story_fr'], learn: ['les_' + S.lang], test: ['tst_' + S.lang, 'les_' + S.lang], themes: ['thm_' + S.lang], pron: ['prn_' + S.lang], heard: ['hrd_' + S.lang] }[name]; if (need) setTimeout(() => Packs.warm(...need), 600); $$('#dock button').forEach(b => b.setAttribute('aria-current', b.dataset.go === name ? 'page' : 'false')); badge();
     if (old) {
       if (from && !calm) { await grow(from, v, old); old.remove() }
       else if (still || calm) old.remove();

@@ -4,7 +4,7 @@
 const Packs = {
   p: {}, u: new Map(), get(n) { return this.p[n] = this.p[n] || fetch('a/' + (PACKF[n] || n) + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer() }).catch(e => { delete this.p[n]; throw e }) },
   async url(id) { if (this.u.has(id)) return this.u.get(id); const t = TIMES[id], b = await this.get(PACKS[t[0]]); const u = URL.createObjectURL(new Blob([new Uint8Array(b, t[1], t[2])], { type: 'audio/mpeg' })); this.u.set(id, u); if (this.u.size > 80) { const k = this.u.keys().next().value; URL.revokeObjectURL(this.u.get(k)); this.u.delete(k) } return u },
-  warm(...n) { n.forEach(x => this.get(x).catch(() => { })) },
+  warm(...n) { n.forEach(x => window.PACKF && PACKF[x] && this.get(x).catch(() => { })) },
   // the files these lines sit in, so that a touch is answered at once
   near(ids) { this.warm(...new Set(ids.filter(i => i && TIMES[i]).map(i => PACKS[TIMES[i][0]]))) }
 };
@@ -64,7 +64,7 @@ function shuffleDeck(host) {
 { const start = Drill.start; Drill.start = function (o) { const r = start.call(this, o); if (!o.again) shuffleDeck(o.host); return r } }
 
 /* focusing a field can push the whole screen up inside its frame: put it back */
-addEventListener('scroll', e => { const t = e.target; if (t && t.matches && t.matches('#app,#view,.scr,.stage,.panel,.view,body') && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0 } }, true);
+addEventListener('scroll', e => { const t = e.target; if (t && t.matches && t.matches('#app,#view,.scr:not(.home),.stage,.panel,.view,body') && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0 } }, true);
 
 /* the keyboard takes the bottom of the screen: the page follows what is really visible */
 const fitV = () => { const v = window.visualViewport; if (!v) return; const k = innerHeight - v.height; document.documentElement.style.setProperty('--vh', k > 80 ? v.height + 'px' : '100%'); if (k > 80) scrollTo(0, 0); document.body.classList.toggle('kb', k > 80) }; if (window.visualViewport) { visualViewport.addEventListener('resize', fitV); visualViewport.addEventListener('scroll', () => { if (visualViewport.offsetTop) scrollTo(0, 0) }) }
