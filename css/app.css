@@ -302,3 +302,7 @@ button { cursor: pointer; touch-action: manipulation; text-align: inherit } h1, 
 .wall .p-diary { grid-area: 5/1/7/4 } .wall .p-learn { grid-area: 5/4/7/7 } .wall .p-pron { grid-area: 7/1/8/7 } .wall .p-drill { grid-area: 8/1/10/5 } .wall .p-words { grid-area: 8/5/9/7 } .wall .p-ask { grid-area: 9/5/10/7 } .wall .p-themes { grid-area: 10/1/12/4 } .wall .p-test { grid-area: 10/4/12/7 }
 @media (min-width: 900px) { .wall { grid-auto-rows: clamp(38px, 5.5vh, 66px) } .wall .poster b { font-size: 21px } .wall .p-diary b { font-size: 19px } .wall .p-words b, .wall .p-ask b { font-size: 17px; top: 3px } }
 @media (max-width: 899px) { :lang(fr) .wall .p-heard b { font-size: 26px } }
+
+/* the same red button stays under the results */
+.found .hbar { background: var(--velvet); color: #fff; padding: 10px 16px 10px; box-shadow: 0 -6px 18px rgba(0, 0, 0, .18) } .found .hbar .mic.big { width: 72px; height: 72px } .found .hbar .tkt { font: 700 20px/1.4 var(--txt); text-align: center } .found .hbar.opening .tkt, .found .hbar.live .tkt { display: block } .hpan:has(.hbar.opening) .hres, .hpan:has(.hbar.live) .hres { opacity: .22; pointer-events: none } .hres { transition: opacity .25s }
+.found .hbub { display: none }

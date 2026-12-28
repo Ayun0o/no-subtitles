@@ -4846,14 +4846,17 @@ async function load({ parts, wasm, size }) {
 }
 const make = (rate, g) => { const r = g ? new M.Recognizer(model, rate, g) : new M.Recognizer(model, rate); return r };
 const feed = (r, d) => { const n = d.length * 4, a = M._malloc(n), h = M.HEAPF32.subarray(a >> 2, (a >> 2) + d.length); for (let i = 0; i < d.length; i++) h[i] = d[i] * 32768; const f = r.AcceptWaveform(a, d.length); M._free(a); return f };
+// a little quiet before and after: without it, a short word loses its first and its last sound
+const hush = n => Float32Array.from({ length: n }, () => (Math.random() - .5) * .002);
 const text = j => { const o = JSON.parse(j); return (o.text || o.partial || '').trim() };
 self.onmessage = async ({ data: m }) => {
   try {
     if (m.do === 'load') return await load(m);
-    if (m.do === 'new') { R.set(m.id, { r: make(m.rate), rate: m.rate, kept: [], pcm: [] }); return post({ e: 'open', id: m.id }) }
+    if (m.do === 'new') { R.set(m.id, { r: make(m.rate), rate: m.rate, kept: [], pcm: [] }); const x = R.get(m.id), q = hush(m.rate * .5); x.pcm.push(q); feed(x.r, q); return post({ e: 'open', id: m.id }) }
     const x = R.get(m.id); if (!x) return;
     if (m.do === 'audio') { x.pcm.push(m.d); const full = feed(x.r, m.d); let t; if (full) { t = text(x.r.Result()); if (t) x.kept.push(t); t = '' } else t = text(x.r.PartialResult()); return post({ e: 'text', id: m.id, t: [...x.kept, t].filter(Boolean).join(' ') }) }
     if (m.do === 'end') {
+      { const q = hush(x.rate * .6); x.pcm.push(q); if (feed(x.r, q)) { const t = text(x.r.Result()); if (t) x.kept.push(t) } }
       const last = text(x.r.FinalResult()); if (last) x.kept.push(last); const t = x.kept.join(' '), alts = [t]; x.r.delete();
       // heard again, knowing what could be said here
       for (const g of m.hear || []) { let s = []; const r = make(x.rate, JSON.stringify([...g, '[unk]'])); for (const d of x.pcm) if (feed(r, d)) s.push(text(r.Result())); s.push(text(r.FinalResult())); r.delete(); s = s.join(' ').replace(/\[unk\]/g, ' ').replace(/\s+/g, ' ').trim(); alts.push(s) }
