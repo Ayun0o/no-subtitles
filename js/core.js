@@ -267,6 +267,16 @@ async function checkLine(said, context, onDone) {
   } catch (e) { o.err = e } onDone(o)
 }
 
+// the same idea in other words: each one can be heard and kept. L is the list to show, or null to ask for it now
+function otherWays(text, L, keep) {
+  const d = el('<div class="oth"></div>'), row = o => { const r = el(`<div class="ow"><button class="owt"><b lang="${S.lang}">${esc(curly(o.t))}</b><small>${esc(o.n)}</small></button><button class="rb" aria-label="単語帳に入れる">${ic('star')}</button></div>`); $('.owt', r).onclick = () => { $$('.ow', d).forEach(x => x.classList.toggle('on', x === r)); say(null, o.t).then(() => r.classList.remove('on')) }; $('.rb', r).onclick = e => { addCard({ en: o.t, ja: o.ja || o.n, ex: [[o.t, o.ja || o.n]], feel: o.n, src: 'other' }); e.currentTarget.classList.add('on') }; d.append(r); return r };
+  const go = async () => { const w = el('<p class="wt3"><span class="wt"><i></i><i></i><i></i></span></p>'), out = []; d.replaceChildren(w);
+    try { await AI.lines(`${learner()}\nShe said, or wants to say, in ${LN()}: "${text}"\n\nGive three other natural ways to say the same thing in ${LN()}, as people really say it. Same meaning and same facts, nothing added, but really different wordings: for example a simpler one, a more relaxed one between friends, a richer or more elegant one. Answer with only these lines, one per way:\nway: the sentence || when to use it or what it changes, in Japanese, ten words at most || its Japanese translation`, (k, v) => { if (k !== 'way') return; const q = parts(v), o = { t: (q[0] || '').replace(/^"|"$/g, ''), n: q[1] || '', ja: q[2] || '' }; if (!o.t || plain(o.t) === plain(text) || out.length > 3) return; out.push(o); w.before(row(o)) }) } catch (e) { }
+    w.remove(); if (out.length) keep && keep(out); else { const b = el('<button class="chip">もう一度試す</button>'); b.onclick = go; d.replaceChildren(b) } };
+  if (L) L.forEach(row); else go(); return d
+}
+const otherChip = text => { const c = el(`<button class="chip">${ic('messages-square')}ほかの言い方</button>`); c.onclick = () => c.replaceWith(otherWays(text)); return c };
+
 /* ---------- vocabulary cards ---------- */
 const cid = s => s.toLowerCase().normalize('NFC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().slice(0, 60);
 function addCard(c, quiet) { const id = cid(c.en); if (!id) return null; const C = L().cards, old = C[id]; if (old && !old.x) { if (!quiet) toast('もう単語帳にあります'); return old } C[id] = Object.assign({ id, n: 0, iv: 0, due: Date.now(), t: Date.now() }, c, { en: c.en, x: 0 }); save(); if (!quiet) toast('単語帳に入れました'); badge(); return C[id] }

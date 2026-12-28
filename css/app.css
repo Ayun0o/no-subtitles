@@ -277,3 +277,28 @@ button { cursor: pointer; touch-action: manipulation; text-align: inherit } h1, 
 @media (max-width: 400px) { .kl .ibar .seg button { white-space: nowrap; font-size: 13px; padding-inline: 4px } }
 
 .tlist > .tsec, .tlist > .tlv { grid-column: 1 / -1 }
+
+/* « I heard this » comes first: in the middle of the bottom bar, and biggest under the picture */
+#dock { grid-template-columns: repeat(7, 1fr) } #dock button { font-size: 11px; min-width: 0 } :lang(fr) #dock button { font-size: clamp(9.5px, 2.75vw, 11px) } #dock [data-go=heard] .ic { width: 40px; height: 40px; padding: 9px; margin-top: -14px; border-radius: 50%; background: var(--beam); color: var(--velvet); box-shadow: 0 0 0 4px var(--velvet2) } #dock [data-go=heard] { gap: 1px } #dock [data-go=heard][aria-current=page] .ic { transform: none; background: var(--red); color: #fff }
+.wall .p-talk { grid-area: 1/1/3/4 } .wall .p-story { grid-area: 1/4/3/7 }
+@media (max-width: 899px) { .home .still { min-height: max(224px, 30%) } .hear { min-height: 82px } .hear b { font-size: 26px } .hear .hm { width: 58px; height: 58px } }
+@media (min-width: 900px) { #dock { grid-template-columns: repeat(7, 122px) } #dock [data-go=heard] .ic { margin-top: 0 } #dock [data-go=heard] { gap: 9px } :lang(fr) #dock button, #dock button { font-size: 15px } }
+/* whatever its length, what is being said stays inside the screen and can be read again */
+.tkt { max-height: 24vh; overflow-y: auto; overscroll-behavior: contain } .hbub { max-height: calc(100% - 84px - var(--st)); overflow-y: auto; overscroll-behavior: contain }
+/* the same thing said otherwise */
+.oth { display: grid; gap: 7px; margin-top: 8px } .ow { display: flex; align-items: center; gap: 8px; background: var(--paper); border-radius: 8px; padding: 4px 6px 4px 0 } .owt { flex: 1; min-width: 0; min-height: 52px; padding: 7px 4px 8px 14px; text-align: left; display: grid; gap: 1px } .owt b { font: 700 18px/1.45 var(--txt) } .owt small { font-size: 14px; line-height: 1.45; opacity: .8 } .ow.on b { color: var(--pen) } .ow .rb, .dark .ow .rb { flex: none; width: 44px; height: 44px; background: none; color: var(--velvet2) } .ow .rb.on { color: var(--red) } .oth .chip, .hcb > .chip { justify-self: start }
+
+.wall .p-diary { grid-area: 3/1/5/4 } .wall .p-learn { grid-area: 3/4/5/7 } .wall .p-pron { grid-area: 5/1/6/7; order: 0 } .wall .p-drill { grid-area: 6/1/8/5 } .wall .p-words { grid-area: 6/5/7/7 } .wall .p-ask { grid-area: 7/5/8/7 } .wall .p-themes { grid-area: 8/1/10/4 } .wall .p-test { grid-area: 8/4/10/7 }
+/* the diary is a blank page that grows with what she says */
+.kd-pg { flex: none; clip-path: polygon(0 3px, 40% 0, 100% 3px, 99.4% calc(100% - 3px), 52% 100%, .4% calc(100% - 4px)) } .kd-old, .kd-pan > .sec { flex: none } .kd-ls { margin-top: 12px } .kd-a { flex-wrap: wrap } .kd-l .owt b { font: 600 19px/1.5 var(--sub) } .kd-pg .kd-d { padding-right: 86px }
+@media (min-width: 900px) { .home .side { align-content: safe center; padding-block: 16px; gap: 11px } .wall { grid-auto-rows: clamp(42px, 6.3vh, 74px); gap: 8px } .wall .poster b { font-size: 24px; top: 9px } .wall .p-drill b { font-size: 34px } .wall .p-words b, .wall .p-ask b { font-size: 19px; top: 5px } .wall .p-pron b { top: 5px } }
+
+/* « I heard this »: a poster like the others, the first and the widest */
+.wall .p-heard { grid-area: 1/1/3/7 } .wall .p-heard b, :lang(fr) .wall .p-heard b { writing-mode: horizontal-tb; left: 14px; right: auto; top: 12px; font-size: 30px } .wall .p-heard small { left: 14px; bottom: 12px; font-size: 14px } .p-heard .hm { position: absolute; right: 14px; top: 50%; margin-top: -31px; width: 62px; height: 62px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; box-shadow: 0 5px 18px rgba(0, 0, 0, .35) } .p-heard .hm .ic { width: 29px; height: 29px } .wall .p-heard .liv img { object-position: 50% 30% }
+.wall .p-talk { grid-area: 3/1/5/4 } .wall .p-story { grid-area: 3/4/5/7 }
+@media (min-width: 900px) { .wall .p-heard b, :lang(fr) .wall .p-heard b { font-size: 30px; top: 10px } }
+/* the button swells with the voice: she sees that it hears her */
+.turn.live .mic.big { box-shadow: 0 0 0 calc(3px + var(--lv, 0) * 20px) rgba(255, 255, 255, .3); transition: box-shadow .09s linear }
+.wall .p-diary { grid-area: 5/1/7/4 } .wall .p-learn { grid-area: 5/4/7/7 } .wall .p-pron { grid-area: 7/1/8/7 } .wall .p-drill { grid-area: 8/1/10/5 } .wall .p-words { grid-area: 8/5/9/7 } .wall .p-ask { grid-area: 9/5/10/7 } .wall .p-themes { grid-area: 10/1/12/4 } .wall .p-test { grid-area: 10/4/12/7 }
+@media (min-width: 900px) { .wall { grid-auto-rows: clamp(38px, 5.5vh, 66px) } .wall .poster b { font-size: 21px } .wall .p-diary b { font-size: 19px } .wall .p-words b, .wall .p-ask b { font-size: 17px; top: 3px } }
+@media (max-width: 899px) { :lang(fr) .wall .p-heard b { font-size: 26px } }

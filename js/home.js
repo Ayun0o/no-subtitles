@@ -3,16 +3,17 @@ const FOCUS = { m_salle: [50, 58], s_stoop: [52, 46], s_ruth: [52, 37], s_room: 
 const focus = id => { const f = FOCUS[id] || [50, 45]; return f[0] + '% ' + f[1] + '%' };
 const WD = '日月火水木金土';
 const WALL = {
+  heard: { img: 'x_lost', t: '聞こえた！', s: () => '聞いた言葉を言うと、意味がわかる' },
+  talk: { img: () => S.lang === 'en' ? 't_nora' : 't_antoine', t: '会話', s: () => S.lang === 'en' ? 'ノラと話す' : 'アントワーヌと話す' },
+  story: { img: () => S.lang === 'en' ? 's_ruth2' : 'f_stairs', t: '物語', s: () => storyState() },
+  diary: { img: 's_letters', t: '声の日記', s: () => { const n = Object.keys(L().dia || {}).length; return n ? `${n}日分` : '何でも、自由に話す' } },
+  learn: { img: 'x_studio', t: '学ぶ', s: () => { const n = Object.keys(L().les || {}).length; return n ? `${n}課、すみ` : '文法と動詞' } },
+  pron: { img: 'x_salon', t: '発音', s: () => { const p = Object.values(L().pron || {}).filter(x => x.best >= .8).length; return p ? `${p}つ、できました` : '通じる音に' } },
   drill: { img: 'h_drill', t: '練習', s: () => { const n = missDue().length; return n ? `間違い直し ${n}問` : '10問ずつ' } },
   words: { img: 'h_words', t: '単語', s: () => { const n = dueCards().length; return n ? `復習 ${n}` : cards().length ? `${cards().length}語` : '調べる' } },
   ask: { img: 'h_ask', t: '質問', s: () => 'なんでも聞く' },
-  talk: { img: () => S.lang === 'en' ? 't_nora' : 't_antoine', t: '会話', s: () => S.lang === 'en' ? 'ノラと話す' : 'アントワーヌと話す' },
-  story: { img: () => S.lang === 'en' ? 's_ruth2' : 'f_stairs', t: '物語', s: () => storyState() },
-  pron: { img: 'x_salon', t: '発音', s: () => { const p = Object.values(L().pron || {}).filter(x => x.best >= .8).length; return p ? `${p}つ、できました` : '通じる音に' } },
-  learn: { img: 'x_studio', t: '学ぶ', s: () => { const n = Object.keys(L().les || {}).length; return n ? `${n}課、すみ` : '文法と動詞' } },
-  test: { img: 'x_stage', t: 'テスト', s: () => { const b = LV.filter(n => ((L().tests || {})[n + '|all'] || {}).s >= .6).pop(); return b ? `${b} 合格` : 'A1 から B2 まで' } },
   themes: { img: 'f_market', t: 'テーマ別', s: () => '家族、からだ、劇場…' },
-  diary: { img: 's_letters', t: '声の日記', s: () => { const n = Object.keys(L().dia || {}).length; return n ? `${n}日分` : '今日のことを話す' } }
+  test: { img: 'x_stage', t: 'テスト', s: () => { const b = LV.filter(n => ((L().tests || {})[n + '|all'] || {}).s >= .6).pop(); return b ? `${b} 合格` : 'A1 から B2 まで' } }
 };
 const wallImg = k => { const i = WALL[k].img; return typeof i === 'function' ? i() : i };
 const storyState = () => { const s = L().story, C = story().chapters, i = C.findIndex(c => !(s[c.id] && s[c.id].done)); return i < 0 ? '新しい話をつくる' : C.length > 1 ? `第${i + 1}話` : '主役はあなた' };
@@ -23,7 +24,7 @@ VIEWS.home = v => {
   v.innerHTML = `<section class="still" data-land aria-label="今日のひとこと"><div class="shots"></div><div class="grad"></div>
     <h1 class="mark" lang="${S.lang}">${S.lang === 'en' ? 'No Subtitles' : 'Sans sous-titres'}</h1>
     <div class="line"><div class="txt"></div><div class="lb"><button class="rb play" data-a="play" aria-label="聞く">${ic('play')}</button><button class="rb" data-a="note" aria-label="説明">${ic('lightbulb')}</button><button class="rb" data-a="keep" aria-label="単語帳に入れる">${ic('star')}</button><button class="rb" data-a="next" aria-label="次のひとこと">${ic('chevron-right')}</button></div></div></section>
-  <section class="side"><button class="hear" data-go="heard"><span><b>聞こえた！</b><small>街で聞いた言葉、そのまま言ってみて</small></span><span class="hm" data-hm>${ic('mic')}</span></button><div class="wall">${Object.keys(WALL).map(k => `<button class="poster p-${k}" data-go="${k}">${living(wallImg(k), { lazy: 1 })}<span class="sh"></span><b>${WALL[k].t}</b><small>${WALL[k].s()}</small></button>`).join('')}</div>
+  <section class="side"><div class="wall">${Object.keys(WALL).map(k => `<button class="poster p-${k}" data-go="${k}">${living(wallImg(k), { lazy: 1 })}<span class="sh"></span><b>${WALL[k].t}</b><small>${WALL[k].s()}</small>${k === 'heard' ? `<span class="hm">${ic('mic')}</span>` : ''}</button>`).join('')}</div>
   <div class="week" aria-label="この1週間">${week()}</div>
   <div class="base"><div class="sw" role="group" aria-label="言語"><button data-l="en" aria-pressed="${S.lang === 'en'}" lang="en">English</button><button data-l="fr" aria-pressed="${S.lang === 'fr'}" lang="fr">Français</button><i class="${S.lang}"></i></div><button class="lvc" data-a="lv"><span>レベル</span><b data-lv></b></button><button class="rb" data-a="set" aria-label="設定">${ic('settings')}</button></div></section>`;
   const shots = $('.shots', v), txt = $('.txt', v); v.props = new Props($('.still', v));
@@ -38,7 +39,7 @@ VIEWS.home = v => {
   const step = d => { Snd.stop(); v.props.clear(); i = (i + d + D.length) % D.length; show(d) };
   show(1); paintLevels(); wake(v);
   v.onclick = e => {
-    const go = e.target.closest('[data-go]'); if (go && go.dataset.go === 'heard') return Nav.go('heard', { arg: { go: !!e.target.closest('[data-hm]') && !still() && Mic.can === 'yes' } }); if (go) return Nav.go(go.dataset.go, { from: go });
+    const go = e.target.closest('[data-go]'); if (go) return Nav.go(go.dataset.go, { from: go });
     const l = e.target.closest('[data-l]'); if (l) { if (l.dataset.l === S.lang) return; S.lang = l.dataset.l; save(1); document.title = S.lang === 'en' ? 'No Subtitles' : 'Sans sous-titres'; return Nav.go('home', { still: 1 }) }
     const a = (e.target.closest('[data-a]') || {}).dataset; if (!a) return; const d = D[i];
     if (a.a === 'play') v.play(); if (a.a === 'next') step(1); if (a.a === 'lv') levelSheet(); if (a.a === 'set') settings();
