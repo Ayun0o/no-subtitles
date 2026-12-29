@@ -7,25 +7,35 @@ const WALL = {
   talk: { img: () => S.lang === 'en' ? 't_nora' : 't_antoine', t: '会話', s: () => S.lang === 'en' ? 'ノラと話す' : 'アントワーヌと話す' },
   story: { img: () => S.lang === 'en' ? 's_ruth2' : 'f_stairs', t: '物語', s: () => storyState() },
   diary: { img: 's_letters', t: '声の日記', s: () => { const n = Object.keys(L().dia || {}).length; return n ? `${n}日分` : '何でも、自由に話す' } },
-  learn: { img: 'x_studio', t: '学ぶ', s: () => { const n = Object.keys(L().les || {}).length; return n ? `${n}課、すみ` : '文法と動詞' } },
+  learn: { img: 'x_studio', t: 'レッスン', s: () => { const n = Object.keys(L().les || {}).length; return n ? `${n}課、すみ` : '文法と動詞' } },
   pron: { img: 'x_salon', t: '発音', s: () => { const p = Object.values(L().pron || {}).filter(x => x.best >= .8).length; return p ? `${p}つ、できました` : '通じる音に' } },
   drill: { img: 'h_drill', t: '練習', s: () => { const n = missDue().length; return n ? `間違い直し ${n}問` : '10問ずつ' } },
   words: { img: 'h_words', t: '単語', s: () => { const n = dueCards().length; return n ? `復習 ${n}` : cards().length ? `${cards().length}語` : '調べる' } },
   ask: { img: 'h_ask', t: '質問', s: () => 'なんでも聞く' },
   themes: { img: 'f_market', t: 'テーマ別', s: () => '家族、からだ、劇場…' },
-  slang: { img: 'f_dog', t: '生きたフランス語', s: () => '悪い言葉と、毎日の表現', on: () => S.lang === 'fr' },
+  slang: { img: 'f_colette', t: '生きたフランス語', s: () => '悪い言葉と、毎日の表現', on: () => S.lang === 'fr' },
   test: { img: 'x_stage', t: 'テスト', s: () => { const b = LV.filter(n => ((L().tests || {})[n + '|all'] || {}).s >= .6).pop(); return b ? `${b} 合格` : 'A1 から B2 まで' } }
 };
+// the front page only has these: the microphone, then four doors. Three of them open on a page with what belongs together
+const GROUPS = {
+  g_speak: { img: () => wallImg('talk'), t: '話す', k: ['talk', 'diary', 'pron'], s: () => '会話・日記・発音' },
+  story: null,
+  g_study: { img: 'x_studio', t: '学ぶ', k: ['learn', 'drill', 'test'], s: () => { const n = missDue().length; return n ? `間違い直し ${n}問` : 'レッスン・練習・テスト' } },
+  g_words: { img: 'h_words', t: '言葉', k: ['slang', 'themes', 'words', 'ask'], s: () => { const n = dueCards().length; return n ? `復習 ${n}` : S.lang === 'fr' ? '表現・テーマ・単語帳' : 'テーマ・単語帳・質問' } }
+};
+const poster = (k, o, im) => `<button class="poster p-${k}" data-go="${k}">${living(im, { lazy: 1 })}<span class="sh"></span><b>${o.t}</b><small>${o.s()}</small>${k === 'heard' ? `<span class="hm">${ic('mic')}</span>` : ''}</button>`;
+const groupView = g => v => { const G = GROUPS[g], K = G.k.filter(k => !WALL[k].on || WALL[k].on()); v.classList.add('dark', 'gscr'); v.innerHTML = `<section class="hgx" data-land><header class="hd"><h2>${G.t}</h2></header><div class="gwall n${K.length}">${K.map(k => poster(k, WALL[k], wallImg(k))).join('')}</div></section>`; wake(v); v.onclick = e => { const b = e.target.closest('[data-go]'); if (b) Nav.go(b.dataset.go, { from: b }) } };
 const wallImg = k => { const i = WALL[k].img; return typeof i === 'function' ? i() : i };
 const storyState = () => { const s = L().story, C = story().chapters, i = C.findIndex(c => !(s[c.id] && s[c.id].done)); return i < 0 ? '新しい話をつくる' : C.length > 1 ? `第${i + 1}話` : '主役はあなた' };
 
+Object.keys(GROUPS).forEach(g => { if (GROUPS[g]) VIEWS[g] = groupView(g) });
 VIEWS.home = v => {
   const D = S.lang === 'en' ? DAILY : DAILY_FR; let i = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / DAY) % D.length, busy = false;
   v.classList.add('dark', 'home');
   v.innerHTML = `<section class="still" data-land aria-label="今日のひとこと"><div class="shots"></div><div class="grad"></div>
     <h1 class="mark" lang="${S.lang}">${S.lang === 'en' ? 'No Subtitles' : 'Sans sous-titres'}</h1>
     <div class="line"><div class="txt"></div><div class="lb"><button class="rb play" data-a="play" aria-label="聞く">${ic('play')}</button><button class="rb" data-a="note" aria-label="説明">${ic('lightbulb')}</button><button class="rb" data-a="keep" aria-label="単語帳に入れる">${ic('star')}</button><button class="rb" data-a="next" aria-label="次のひとこと">${ic('chevron-right')}</button></div></div></section>
-  <section class="side"><div class="wall">${Object.keys(WALL).filter(k => !WALL[k].on || WALL[k].on()).map(k => `<button class="poster p-${k}" data-go="${k}">${living(wallImg(k), { lazy: 1 })}<span class="sh"></span><b>${WALL[k].t}</b><small>${WALL[k].s()}</small>${k === 'heard' ? `<span class="hm">${ic('mic')}</span>` : ''}</button>`).join('')}</div>
+  <section class="side"><div class="wall top">${poster('heard', WALL.heard, wallImg('heard'))}${Object.keys(GROUPS).map(k => GROUPS[k] ? poster(k, GROUPS[k], typeof GROUPS[k].img === 'function' ? GROUPS[k].img() : GROUPS[k].img) : poster(k, WALL[k], wallImg(k))).join('')}</div>
   <div class="week" aria-label="この1週間">${week()}</div>
   <div class="base"><div class="sw" role="group" aria-label="言語"><button data-l="en" aria-pressed="${S.lang === 'en'}" lang="en">English</button><button data-l="fr" aria-pressed="${S.lang === 'fr'}" lang="fr">Français</button><i class="${S.lang}"></i></div><button class="lvc" data-a="lv"><span>レベル</span><b data-lv></b></button><button class="rb" data-a="set" aria-label="設定">${ic('settings')}</button></div></section>`;
   const shots = $('.shots', v), txt = $('.txt', v); v.props = new Props($('.still', v));

@@ -46,7 +46,10 @@ const Ph = {
   kana(p, l = S.lang) {
     const en = l === 'en', V = en ? { a: [0, ''], V: [0, ''], A: [0, ''], '@': [0, ''], R: [0, 'ー'], I: [1, ''], i: [1, 'ー'], U: [2, ''], u: [2, 'ー'], E: [3, ''], e: [3, 'イ'], O: [4, 'ー'], o: [4, 'ウ'], Y: [0, 'イ'], W: [0, 'ウ'], X: [4, 'イ'] } : { a: [0, ''], i: [1, ''], u: [2, ''], e: [3, ''], E: [3, ''], o: [4, ''], '2': [2, ''], '@': [2, ''], '1': [0, 'ン'], '3': [4, 'ン'], '5': [0, 'ン'], y: [5, ''] };
     let o = ''; const A = 'アイウエオ', n = p.length; for (let i = 0; i < n; i++) {
-      const c = p[i], q = p[i + 1], v = V[c]; if (v) { o += (v[0] === 5 ? 'ユ' : A[v[0]]) + v[1]; continue } if (!this.K[c]) continue;
+      const c = p[i], q = p[i + 1], v = V[c];
+      // chien, pied, champignon: シアン, ピエ, ニョ, not シュヤン, プイェ, ヌヨ
+      if (!en && !v && q === 'j' && this.K[c] && c !== 'j' && c !== 'H' && V[p[i + 2]]) { const x = V[p[i + 2]]; o += c === 'n' ? this.row('N')[Math.min(x[0], 4)] : this.row(c)[1] + ['ア', 'イ', 'ユ', 'エ', 'オ', 'ユ'][x[0]]; o += x[1]; i += 2; continue }
+      if (v) { o += (v[0] === 5 ? 'ユ' : A[v[0]]) + v[1]; continue } if (!this.K[c]) continue;
       if (c === 'H') { o += 'ユ'; continue } if (q === 'H' && this.Y[c]) { o += this.Y[c]; i++; continue }
       if (V[q]) { const x = V[q]; if (c === 'j' && /[iy]/.test(p[i - 1] || '') && x[0] === 0) o += 'ヤ'; else if (c === 'G') o += 'ン' + this.row('g')[x[0]]; else o += x[0] === 5 ? this.Y[c] || this.row(c)[2] : this.row(c)[x[0]]; o += x[1]; i++; continue }
       const w = p[i - 1]; if (c === 'n') o += en || (q && /[tdkgsz]/.test(q)) ? 'ン' : 'ヌ'; else if (c === 'm') o += en && /[pb]/.test(q || '') ? 'ン' : 'ム'; else if (c === 'G') o += /[kg]/.test(q || '') ? 'ン' : 'ング'; else if (c === 'N') o += 'ニュ'; else if (c === 'j') o += /i/.test(w || '') ? 'ーユ' : 'イユ'; else if (c === 'w') o += 'ウ'; else if (en && c === 'r' && /[OaR]/.test(w || '')) o += ''; else if (en && c === 't' && q === 's') { o += 'ツ'; i++ } else o += { t: 'ト', d: 'ド', S: 'シュ', Z: 'ジュ', C: 'チ', J: 'ジ', T: 'ス', D: 'ズ' }[c] || this.row(c)[2]
