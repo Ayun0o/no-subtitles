@@ -1,6 +1,6 @@
 // How things sound. Words turned into sounds, sounds compared the way a Japanese ear hears them, and written back in kana.
 const Ph = {
-  T: {}, need(l = S.lang) { return this.T[l] ? Promise.resolve() : this['p' + l] = this['p' + l] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = `data/ph_${l}.js`; s.onload = () => { const a = window.PHON[l].split(' '), m = new Map(); for (let i = 0; i < a.length; i += 2) m.set(a[i], a[i + 1]); this.T[l] = m; ok() }; s.onerror = () => { this['p' + l] = null; no({ code: 'net' }) }; document.head.append(s) }) },
+  T: {}, X: {}, need(l = S.lang) { return this.T[l] ? Promise.resolve() : this['p' + l] = this['p' + l] || new Promise((ok, no) => { const s = document.createElement('script'); s.src = `data/ph_${l}.js`; s.onload = () => { const a = window.PHON[l].split(' '), m = new Map(); for (let i = 0; i < a.length; i += 2) m.set(a[i], a[i + 1]); this.T[l] = m; const b = (window.PHON[l + '_x'] || '').split(' '), x = this.X[l] = new Map(); for (let i = 0; i < b.length; i += 2) x.set(b[i], b[i + 1]); ok() }; s.onerror = () => { this['p' + l] = null; no({ code: 'net' }) }; document.head.append(s) }) },
   toks(t, l = S.lang) {
     t = String(t).toLowerCase().replace(/[’`´]/g, "'").replace(/(\d+)\s*[h:]\s*(\d+)/g, l === 'fr' ? '$1 heures $2' : '$1 $2').replace(/€/g, ' euros').replace(/\$(\d+)/g, '$1 dollars').replace(/\d+/g, n => ' ' + Ear.num[l](+n) + ' ').replace(/[-–—/]/g, ' ');
     if (l === 'fr') t = t.replace(/œ/g, 'oe').replace(/aujourd'hui/g, 'aujourdhui').replace(/'/g, ' '); return (t.match(/[\p{L}]+(?:'[\p{L}]+)*/gu) || [])
@@ -12,7 +12,7 @@ const Ph = {
   },
   word(w, l = S.lang) { const m = this.T[l]; return (m && (m.get(w) || m.get(w.replace(/'s$/, '')) && m.get(w.replace(/'s$/, '')) + 'z')) || this.guess(w, l) },
   // the letters at the end that wake up before a vowel: les‿amis, c'est‿à
-  LI: { les: 'z', des: 'z', mes: 'z', tes: 'z', ses: 'z', ces: 'z', nous: 'z', vous: 'z', ils: 'z', elles: 'z', aux: 'z', plus: 'z', deux: 'z', trois: 'z', six: 'z', dix: 'z', dans: 'z', sans: 'z', chez: 'z', 'très': 'z', est: 't', petit: 't', grand: 't', quand: 't', tout: 't', on: 'n', un: 'n', mon: 'n', ton: 'n', son: 'n', en: 'n', bien: 'n', rien: 'n' },
+  LI: { les: 'z', des: 'z', mes: 'z', tes: 'z', ses: 'z', ces: 'z', nous: 'z', vous: 'z', ils: 'z', elles: 'z', aux: 'z', plus: 'z', deux: 'z', trois: 'z', six: 'z', dix: 'z', dans: 'z', sans: 'z', chez: 'z', 'très': 'z', est: 't', petit: 't', grand: 't', quand: 't', tout: 't', on: 'n', un: 'n', mon: 'n', ton: 'n', son: 'n', en: 'n', nos: 'z', vos: 'z', leurs: 'z', quels: 'z', quelles: 'z', bien: 'n', rien: 'n' },
   list(t, l = S.lang) { const W = this.toks(t, l), P = W.map(w => this.word(w, l)); return W.map((w, i) => [w, P[i] + (l === 'fr' && this.LI[w] && P[i + 1] && /^[aeiouyE1235@2]/.test(P[i + 1]) && !/^(oui|onze|et)$/.test(W[i + 1]) && !P[i].endsWith(this.LI[w]) ? this.LI[w] : '')]) },
   of(t, l = S.lang) { return this.list(t, l).map(x => x[1]).join('') },
 
@@ -43,6 +43,27 @@ const Ph = {
   Y: { k: 'キュ', g: 'ギュ', s: 'シュ', z: 'ジュ', t: 'テュ', d: 'デュ', n: 'ニュ', b: 'ビュ', p: 'ピュ', m: 'ミュ', r: 'リュ', l: 'リュ', f: 'フュ', v: 'ヴュ', S: 'シュ', Z: 'ジュ' },
   row(c) { return this.K[c].match(/.[ァィゥェォャュョ]?/g) },
   // a rough kana reading of the sounds, joined together the way they are heard
+  // the phonetic alphabet, the one in dictionaries: /ʒə vɛ tə beze/
+  IPA: { fr: { 1: 'ɑ̃', 3: 'ɔ̃', 5: 'ɛ̃', '@': 'ə', E: 'ɛ', H: 'ɥ', S: 'ʃ', Z: 'ʒ', N: 'ɲ', r: 'ʁ', g: 'ɡ' }, en: { C: 'tʃ', J: 'dʒ', o: 'oʊ', W: 'aʊ', Y: 'aɪ', X: 'ɔɪ', e: 'eɪ', i: 'iː', u: 'uː', R: 'ɝː', a: 'ɑː', O: 'ɔː', '@': 'ə', U: 'ʊ', V: 'ʌ', I: 'ɪ', E: 'ɛ', A: 'æ', T: 'θ', D: 'ð', S: 'ʃ', Z: 'ʒ', G: 'ŋ', r: 'ɹ', g: 'ɡ' } },
+  one(w, p, l) {
+    const I = this.IPA[l], x = this.X[l] && this.X[l].get(w), n = c => I[c] || c;
+    if (l === 'en') { let at = -1; if (x) { at = +x; const v = /[aeiouAEIOUVRWYX@]/; if (at > 0 && !v.test(p[at - 1])) { at--; if (at > 0 && (/[pbtdkgf][rl]|[ptkbdgTshfmnvl][jw]|s[ptkmnlw]/.test(p[at - 1] + p[at]))) at--; if (at > 0 && p[at - 1] === 's' && /[ptk]/.test(p[at])) at-- } } return [...p].map((c, i) => (i === at ? 'ˈ' : '') + (c === 'R' && i !== p.length - 1 ? 'ɝ' : c === 'R' ? 'ɚ' : n(c))).join('') }
+if (x) return x; const v = /[aeiouyE1235@2]/; return [...p].map((c, i) => { if (c !== '2' && c !== 'o') return n(c); const r = p.slice(i + 1), shut = r && !v.test(r[0]) && (r.length === 1 || !v.test(r[1])) && r[0] !== 'z'; return c === '2' ? shut ? 'œ' : 'ø' : shut ? 'ɔ' : 'o' }).join('')
+  },
+  ipa(t, l = S.lang) {
+const P = this.list(t, l), fr = l === 'fr', HA = /^(h[aâ](?!bi|bill|mm?eçon|rmon|llucin|leine|ltère)|honte|hors|haut|hibou|h[eé]ros$|hérisson|heurt|hockey|homard|hoquet|housse|hublot|huit|hurl|onze|oui|ouest$)/; let o = '';
+    P.forEach(([w, p], i) => {
+      const b = this.word(w, l), nx = P[i + 1] && P[i + 1][0], pv = P[i - 1] && P[i - 1][0]; let li = p.length > b.length ? p.slice(b.length) : '', s = this.one(w, b, l), gap = i === P.length - 1 ? '' : ' ';
+      if (fr) {
+        if (nx && HA.test(nx)) li = ''; if (nx === 'yeux' && this.LI[w]) li = 'z';
+        if (w === 'os' && /^(les|des|ses|mes|tes|nos|vos|aux)$/.test(pv)) s = 'o';
+        if (/^(six|dix)$/.test(w) && nx) s = s[0] + 'i';
+        if (w === 'bon' && nx && !HA.test(nx) && /^[aeiouyE1235@2]/.test(this.word(nx, l))) { s = 'bɔ'; li = 'n' }
+        if (w === 'y' && /^(a|ai|en|avait|aura)$/.test(nx)) { s = 'j'; gap = '' } else if (/^([cdjlmnst]|qu|jusqu|lorsqu|puisqu|quelqu)$/.test(w)) gap = ''
+      }
+      o += s + (li ? li + '‿' : gap) });
+    return o ? '/' + o + '/' : ''
+  },
   kana(p, l = S.lang) {
     const en = l === 'en', V = en ? { a: [0, ''], V: [0, ''], A: [0, ''], '@': [0, ''], R: [0, 'ー'], I: [1, ''], i: [1, 'ー'], U: [2, ''], u: [2, 'ー'], E: [3, ''], e: [3, 'イ'], O: [4, 'ー'], o: [4, 'ウ'], Y: [0, 'イ'], W: [0, 'ウ'], X: [4, 'イ'] } : { a: [0, ''], i: [1, ''], u: [2, ''], e: [3, ''], E: [3, ''], o: [4, ''], '2': [2, ''], '@': [2, ''], '1': [0, 'ン'], '3': [4, 'ン'], '5': [0, 'ン'], y: [5, ''] };
     let o = ''; const A = 'アイウエオ', n = p.length; for (let i = 0; i < n; i++) {
