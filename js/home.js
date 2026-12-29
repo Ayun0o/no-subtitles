@@ -13,6 +13,7 @@ const WALL = {
   words: { img: 'h_words', t: '単語', s: () => { const n = dueCards().length; return n ? `復習 ${n}` : cards().length ? `${cards().length}語` : '調べる' } },
   ask: { img: 'h_ask', t: '質問', s: () => 'なんでも聞く' },
   themes: { img: 'f_market', t: 'テーマ別', s: () => '家族、からだ、劇場…' },
+  slang: { img: 'f_dog', t: '生きたフランス語', s: () => '悪い言葉と、毎日の表現', on: () => S.lang === 'fr' },
   test: { img: 'x_stage', t: 'テスト', s: () => { const b = LV.filter(n => ((L().tests || {})[n + '|all'] || {}).s >= .6).pop(); return b ? `${b} 合格` : 'A1 から B2 まで' } }
 };
 const wallImg = k => { const i = WALL[k].img; return typeof i === 'function' ? i() : i };
@@ -24,7 +25,7 @@ VIEWS.home = v => {
   v.innerHTML = `<section class="still" data-land aria-label="今日のひとこと"><div class="shots"></div><div class="grad"></div>
     <h1 class="mark" lang="${S.lang}">${S.lang === 'en' ? 'No Subtitles' : 'Sans sous-titres'}</h1>
     <div class="line"><div class="txt"></div><div class="lb"><button class="rb play" data-a="play" aria-label="聞く">${ic('play')}</button><button class="rb" data-a="note" aria-label="説明">${ic('lightbulb')}</button><button class="rb" data-a="keep" aria-label="単語帳に入れる">${ic('star')}</button><button class="rb" data-a="next" aria-label="次のひとこと">${ic('chevron-right')}</button></div></div></section>
-  <section class="side"><div class="wall">${Object.keys(WALL).map(k => `<button class="poster p-${k}" data-go="${k}">${living(wallImg(k), { lazy: 1 })}<span class="sh"></span><b>${WALL[k].t}</b><small>${WALL[k].s()}</small>${k === 'heard' ? `<span class="hm">${ic('mic')}</span>` : ''}</button>`).join('')}</div>
+  <section class="side"><div class="wall">${Object.keys(WALL).filter(k => !WALL[k].on || WALL[k].on()).map(k => `<button class="poster p-${k}" data-go="${k}">${living(wallImg(k), { lazy: 1 })}<span class="sh"></span><b>${WALL[k].t}</b><small>${WALL[k].s()}</small>${k === 'heard' ? `<span class="hm">${ic('mic')}</span>` : ''}</button>`).join('')}</div>
   <div class="week" aria-label="この1週間">${week()}</div>
   <div class="base"><div class="sw" role="group" aria-label="言語"><button data-l="en" aria-pressed="${S.lang === 'en'}" lang="en">English</button><button data-l="fr" aria-pressed="${S.lang === 'fr'}" lang="fr">Français</button><i class="${S.lang}"></i></div><button class="lvc" data-a="lv"><span>レベル</span><b data-lv></b></button><button class="rb" data-a="set" aria-label="設定">${ic('settings')}</button></div></section>`;
   const shots = $('.shots', v), txt = $('.txt', v); v.props = new Props($('.still', v));
