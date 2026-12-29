@@ -8,3 +8,7 @@ Reconnaissance vocale, dans le téléphone :
 - français : vosk-model-small-fr-pguyot-0.3, par Paul Guyot, licence CC BY-NC-SA 4.0 (pas d'usage commercial)
 
 Images et voix générées par IA.
+
+## Prononciation
+
+Une partie des prononciations du français (`data/ph_fr.js`) vient du Wiktionnaire anglais, par [WikiPron](https://github.com/CUNY-CL/wikipron), sous licence CC BY-SA.
