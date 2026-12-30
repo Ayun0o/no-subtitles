@@ -36,7 +36,7 @@ VIEWS.home = v => {
     <h1 class="mark" lang="${S.lang}">${S.lang === 'en' ? 'No Subtitles' : 'Sans sous-titres'}</h1>
     <div class="line"><div class="txt"></div><div class="lb"><button class="rb play" data-a="play" aria-label="聞く">${ic('play')}</button><button class="rb" data-a="note" aria-label="説明">${ic('lightbulb')}</button><button class="rb" data-a="keep" aria-label="単語帳に入れる">${ic('star')}</button><button class="rb" data-a="next" aria-label="次のひとこと">${ic('chevron-right')}</button></div></div></section>
   <section class="side"><div class="wall top">${poster('heard', WALL.heard, wallImg('heard'))}${Object.keys(GROUPS).map(k => GROUPS[k] ? poster(k, GROUPS[k], typeof GROUPS[k].img === 'function' ? GROUPS[k].img() : GROUPS[k].img) : poster(k, WALL[k], wallImg(k))).join('')}</div>
-  <div class="week" aria-label="この1週間">${week()}</div>
+  ${Run.bar()}
   <div class="base"><div class="sw" role="group" aria-label="言語"><button data-l="en" aria-pressed="${S.lang === 'en'}" lang="en">English</button><button data-l="fr" aria-pressed="${S.lang === 'fr'}" lang="fr">Français</button><i class="${S.lang}"></i></div><button class="lvc" data-a="lv"><span>レベル</span><b data-lv></b></button><button class="rb" data-a="set" aria-label="設定">${ic('settings')}</button></div></section>`;
   const shots = $('.shots', v), txt = $('.txt', v); v.props = new Props($('.still', v));
   const show = (dir) => {
@@ -53,13 +53,12 @@ VIEWS.home = v => {
     const go = e.target.closest('[data-go]'); if (go) return Nav.go(go.dataset.go, { from: go });
     const l = e.target.closest('[data-l]'); if (l) { if (l.dataset.l === S.lang) return; S.lang = l.dataset.l; save(1); document.title = S.lang === 'en' ? 'No Subtitles' : 'Sans sous-titres'; return Nav.go('home', { still: 1 }) }
     const a = (e.target.closest('[data-a]') || {}).dataset; if (!a) return; const d = D[i];
-    if (a.a === 'play') v.play(); if (a.a === 'next') step(1); if (a.a === 'lv') levelSheet(); if (a.a === 'set') settings();
+    if (a.a === 'play') v.play(); if (a.a === 'next') step(1); if (a.a === 'lv') levelSheet(); if (a.a === 'set') settings(); if (a.a === 'run') Run.open();
     if (a.a === 'keep') { const c = L().cards[cid(d.k)]; if (c && !c.x) { c.x = 1; save(); toast('単語帳から外しました') } else addCard({ en: d.k, ja: d.kja, ex: [[d.en, d.ja]], a: d.id, feel: d.note, src: 'daily' }); star() }
     if (a.a === 'note') sheet(`<h3 lang="${S.lang}">${esc(curly(d.k))}</h3><p class="kja">${d.kja}</p><p>${curly(d.note)}</p>`)
   };
   swipe($('.still', v), dx => step(dx < 0 ? 1 : -1));
 };
-const week = () => { const t = new Date(); return [...Array(7)].map((_, k) => { const d = new Date(t); d.setDate(t.getDate() - 6 + k); const x = S.days[today(d)]; return `<span class="${x && (x.q || x.s > 60) ? 'on' : ''}${k === 6 ? ' now' : ''}">${WD[d.getDay()]}</span>` }).join('') };
 // horizontal swipe with the finger or the mouse
 function swipe(e, fn, { follow } = {}) {
   let x0 = null, y0, id; e.addEventListener('pointerdown', ev => { if (ev.target.closest('button,input,textarea,a')) return; x0 = ev.clientX; y0 = ev.clientY; id = ev.pointerId });
