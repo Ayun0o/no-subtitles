@@ -364,3 +364,4 @@ button { cursor: pointer; touch-action: manipulation; text-align: inherit } h1, 
 .kw-fam button { white-space: normal; overflow: hidden }
 @media (max-width: 899px) { .fams .kw-t b { font-size: 13px } .fams .kw-t { padding: 7px 8px } .st3 .kst { width: 40px; height: 40px } }
 @media (max-height: 700px) { .fams .kw-t { justify-content: flex-start; padding-top: 36px; height: 84px } .fams .kw-o, .fams .kw-f { transform: scale(.62); transform-origin: 0 0 } .fams .kw-i { position: absolute; top: 6px; left: 8px; height: 26px } .fams .kw-i .ic { width: 24px; height: 24px } .fams .kw-t b { font-size: 12px; line-height: 1.12 } .fams .kw-t small { font-size: 10.5px } .fams .kw-l { gap: 6px } .fams .hd { margin-bottom: 4px } }
+.fams .kw-i { position: absolute; top: 11px; left: 11px; margin: 0 }
