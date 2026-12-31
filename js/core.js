@@ -298,7 +298,7 @@ function sheet(html, { onClose } = {}) {
 const levelSheet = after => { const w = sheet(`<h3>レベル</h3><p class="mut">答えに合わせて、少しずつ動きます。簡単すぎる、難しすぎると感じたら、自分で変えてください。</p><div class="dial"><button class="rb big" data-d="-.1" aria-label="下げる">${ic('minus')}</button><b class="lvn" data-lv></b><button class="rb big" data-d=".1" aria-label="上げる">${ic('plus')}</button></div><div class="lvbar"><i></i></div><p class="lvd"></p>`); const n = $('[data-lv]', w), p = () => { n.dataset.v = n.dataset.v || ''; roll(n, lvText(L().lv)); $('.lvbar i', w).style.width = (L().lv - 1) / 4 * 100 + '%'; const v = L().lv; $('.lvd', w).textContent = v < 1.6 ? 'ゆっくり、短い文で。' : v < 2 ? 'やさしい言葉で、少しずつ長く。' : v < 2.6 ? 'ふつうの会話を、少しゆっくりめに。' : v < 3.2 ? '自然な速さの会話。言い回しも出てきます。' : 'ネイティブどうしの話し方に近づきます。' }; p(); $('.dial', w).onclick = e => { const b = e.target.closest('[data-d]'); if (b) { setLevel(L().lv + +b.dataset.d); p(); after && after() } } };
 
 /* ---------- moving between screens ---------- */
-const VIEWS = {}; const ORDER = ['home', 'g_speak', 'g_study', 'g_words', 'heard', 'pron', 'learn', 'test', 'themes', 'slang', 'diary', 'drill', 'words', 'ask', 'talk', 'story'];
+const VIEWS = {}; const ORDER = ['home', 'seance', 'g_speak', 'g_study', 'g_words', 'heard', 'pron', 'learn', 'test', 'themes', 'slang', 'diary', 'drill', 'words', 'ask', 'talk', 'story'];
 const Nav = {
   cur: null, scr: 'home', busy: false,
   async go(name, { from, still, arg } = {}) {

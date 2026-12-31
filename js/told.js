@@ -5,7 +5,7 @@ class Told extends Talk {
   static seen(t) { return ((L().told || {})[t.id] || []).length }
   begin() { this.path = []; this.miss = 0; this.go('a') }
   lines2(id, w) { const x = this.t.n[id]; return (x[w] || x.s).map(([en, ja], i) => ({ id: `${this.t.id}_${id}_${w}${i}`, k: 'own', t: [], en, ja })) }
-  go(id, w = Told.way()) { const x = this.t.n[id]; this.at = id; this.path.push(id); if (!x.end) Packs.near(x.o.map((o, k) => `${this.t.id}_${id}_o${k}`)); const n = this.turn(this.lines2(id, w)); n.way = w; if (x.end) { this.over = true; n.end = 1; const D = L().told = L().told || {}, l = D[this.t.id] = D[this.t.id] || []; if (!l.includes(id)) l.push(id); save() } else this.bar.setHints(x.o.map(o => o[0].split(/[\s ]+/).slice(0, 3).join(' ') + '…')) }
+  go(id, w = Told.way()) { const x = this.t.n[id]; this.at = id; this.path.push(id); if (!x.end) Packs.near(x.o.map((o, k) => `${this.t.id}_${id}_o${k}`)); const n = this.turn(this.lines2(id, w)); n.way = w; if (x.end) { this.over = true; n.end = 1; const D = L().told = L().told || {}, l = D[this.t.id] = D[this.t.id] || []; if (!l.includes(id)) l.push(id); Jour.did('h', this.t.id); save() } else this.bar.setHints(x.o.map(o => o[0].split(/[\s ]+/).slice(0, 3).join(' ') + '…')) }
   // a long story is shown one piece at a time; the dots go back to any of them
   turn(list) { const n = this.now = { l: list.slice(), p: null, i: 0, run: null, open: false }; list.forEach(l => this.used.add(l.id)); n.run = this.speak(n); return n }
   add(l) { this.now && this.now.l.push(l) }

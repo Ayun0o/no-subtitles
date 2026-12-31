@@ -231,7 +231,7 @@ class Round {
   score(ok) {
     const i = this.i, o = L(), k = i.t === 'listen' ? 'ear' : i.k, r = skOf(k), d = i.d + FMT[this.f][0], E = 1 / (1 + Math.exp(-(r - d) * 2.2 - 1.1)), n = o.n, K = (n < 25 ? .16 : n < 80 ? .1 : .07) * (!ok && this.heard ? .6 : 1); o.n++;
     if (!this.again) { const s = K * (this.o.les ? .35 : 1) * ((ok ? 1 : 0) - E); if (k !== 'mine') o.sk[k] = clamp(r + s * 1.6, 1, 5); o.lv = clamp(o.lv + s * .8, 1, 5) } o.seen[i.id] = Date.now(); countDay('q'); if (ok) countDay('ok');
-    if (i.t !== 'listen' && !i.card) { const id = this.of || i.id, m = o.miss[id]; if (!ok) { o.miss[id] = { n: 0, due: Date.now() + DAY * .8 }; if (this.max - this.n > 3 && (this.bk = (this.bk || 0) + 1) < 3) this.back.push({ i, f: this.f, in: 3 }) } else if (m && !this.again) { m.n++; if (m.n > 1) delete o.miss[id]; else m.due = Date.now() + 4 * DAY } }
+    if (i.t !== 'listen' && !i.card) { const id = this.of || i.id, m = o.miss[id]; if (!ok) { Jour.note('x', id); o.miss[id] = { n: 0, due: Date.now() + DAY * .8 }; if (this.max - this.n > 3 && (this.bk = (this.bk || 0) + 1) < 3) this.back.push({ i, f: this.f, in: 3 }) } else if (m && !this.again) { m.n++; if (m.n > 1) delete o.miss[id]; else m.due = Date.now() + 4 * DAY } }
     if (i.card && o.cards[i.card]) grade(o.cards[i.card], ok ? (this.again ? 1 : 2) : 0); save()
   }
   quit() { if (this.n === 0) return this.leave(); this.end() }
