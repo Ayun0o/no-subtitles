@@ -27,7 +27,7 @@ class Told extends Talk {
     const p = ' ' + plain(x).replace(/[’`]/g, "'") + ' ', O = this.t.n[this.at].o; let b = [-1, 0]; O.forEach((o, k) => { let s = 0; const seen = new Set(); for (const m of p.matchAll(new RegExp(o[3], 'giu'))) if (m[0] && !seen.has(m[0])) { seen.add(m[0]); s += 1 } s += Ear.align(o[0], x).score * 2.2; if (s > b[1]) b = [k, s] }); return b[1] >= .8 ? b[0] : -1
   }
   async her(x, o = {}) {
-    if (this.busy) return; this.busy = true; this.bar.pause(); Snd.stop(); countDay('q'); const a = o.by === 'pick' ? o.a : null, was = this.now; this.fx.replaceChildren(); this.k++;
+    if (this.busy) return; this.busy = true; this.bar.pause(); Snd.stop(); Jour.ans('s:' + this.t.id + this.at + plain(x), 0); countDay('q'); const a = o.by === 'pick' ? o.a : null, was = this.now; this.fx.replaceChildren(); this.k++;
     if (was && was.l.length && !was.kept) { was.kept = 1; this.log.push({ w: 't', en: was.l.map(l => l.en).join(' '), ja: was.l.map(l => l.ja).join(''), l: was.l }) } const me = { w: 'h', en: x, ...(a ? { ja: a.ja, r: 1, a: a.a } : {}) }; this.log.push(me);
     if (a) { await this.mine(o); if (this.gone) return; this.busy = false; return this.go(a.go) }
     const O = this.t.n[this.at].o, tr = trap(x), node = this.at; let k = -1; if (tr.length && !AI.fn) { const f = { said: x, better: tr[0][1], why: tr[0][2] }; this.fix.push(f); this.note(f.better, x, f.why) }

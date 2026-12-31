@@ -79,7 +79,7 @@ VIEWS.themes = (v, arg) => {
       const w = game.W[game.n]; if (game.lock) return; if (x.k === w.k) { game.lock = 1; if (!game.miss) game.ok++; Fx.pencil(); b.classList.add('good'); $('.kw-c', v).innerHTML = `<p class="kw-ask">${lab(w)}　${w.ja}</p>`; await wait(1100); b.classList.remove('good'); game.lock = 0; if (gone || !game) return; if (++game.n < game.W.length) ask(); else over() }
       else { game.miss++; Fx.strike(); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 500); if (game.miss > 1) { const g = $(`.kw-b[data-k="${w.k}"]`, v); g.classList.add('hint'); g.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); setTimeout(() => g.classList.remove('hint'), 1600) } say('W:' + S.lang + ':' + w.id, w.full) }
     };
-    const over = () => { const g = game; game = null; countDay('q', g.W.length); countDay('ok', g.ok); draw(); $('.kw-c', v).innerHTML = `<p class="kw-ask"><b>${g.ok} / ${g.W.length}</b>　${g.ok === g.W.length ? '全部、一度で見つけました。' : 'もう一度やると、残りも入ります。'}</p>` };
+    const over = () => { const g = game; game = null; g.W.forEach((x, n) => Jour.ans('t:' + x.id, n < g.ok)); countDay('q', g.W.length); countDay('ok', g.ok); draw(); $('.kw-c', v).innerHTML = `<p class="kw-ask"><b>${g.ok} / ${g.W.length}</b>　${g.ok === g.W.length ? '全部、一度で見つけました。' : 'もう一度やると、残りも入ります。'}</p>` };
     draw(); if (first) { const x = words().find(y => y.k === first); if (x) { card(x); $(`.kw-b[data-k="${x.k}"]`, v)?.scrollIntoView({ block: 'center' }); if (lot) $('.kw-act', v).append(el(`<button class="chip" data-c="next">${ic('sparkles')}もうひとつ</button>`)) } }
     v.onclick = e => {
       const b = e.target.closest('.kw-b'); if (b) { const x = words().find(y => y.k === b.dataset.k); if (x) game ? touch(x, b) : card(x); return }

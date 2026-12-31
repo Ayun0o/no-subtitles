@@ -4,8 +4,8 @@ const Run = {
   on(k) { const x = S.days[k]; return !!x && (k < this.FROM ? !!(x.q || x.s > 60) : x.q >= this.Q || x.s >= this.T) },
   // everything is worked out again from the days themselves, so nothing can get out of step
   get() {
-    const K = Object.keys(S.days).filter(k => this.on(k)).sort(), t = today(), o = { n: 0, best: 0, spare: 1, saved: new Set(), today: this.on(t), total: K.length }; if (!K.length) return o; const d = new Date(K[0] + 'T12:00:00');
-    for (let g = 0; g < 4000; g++) { const k = today(d); if (k > t) break; if (this.on(k)) { o.n++; if (o.n % 7 === 0) o.spare = Math.min(2, o.spare + 1) } else if (k < t && o.n) { if (o.spare) { o.spare--; o.saved.add(k) } else { o.n = 0; o.spare = 1 } } o.best = Math.max(o.best, o.n); d.setDate(d.getDate() + 1) } return o
+    const K = Object.keys(S.days).filter(k => this.on(k)).sort(), t = today(), o = { n: 0, best: 0, spare: 1, saved: new Set(), more: 0, today: this.on(t), total: K.length }; const Jk = Purse.joks(); if (!K.length) { o.more = Object.values(Jk).reduce((a, b) => a + b, 0); o.spare += o.more; return o } const d = new Date(K[0] + 'T12:00:00');
+    for (let g = 0; g < 4000; g++) { const k = today(d); if (k > t) break; o.more += Jk[k] || 0; if (this.on(k)) { o.n++; if (o.n % 7 === 0) o.spare = Math.min(2, o.spare + 1) } else if (k < t && o.n) { if (o.spare) { o.spare--; o.saved.add(k) } else if (o.more) { o.more--; o.saved.add(k) } else { o.n = 0; o.spare = 1 } } o.best = Math.max(o.best, o.n); d.setDate(d.getDate() + 1) } o.spare += o.more; return o
   },
   STEPS: [3, 7, 14, 30, 50, 100, 200, 365, 500, 1000], next: n => Run.STEPS.find(x => x > n) || Math.ceil((n + 1) / 500) * 500,
   left() { const x = S.days[today()] || { q: 0, s: 0 }; return Math.max(1, this.Q - x.q) },

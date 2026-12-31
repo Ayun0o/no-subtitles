@@ -38,7 +38,7 @@ const Point = {
         const b = e.target.closest('.opt'); if (!b) return; const ok = b.dataset.v === i.right; good += ok; score(i, ok); Fx.card && Fx.card(); const l = this.line(i); $('.sent', box).replaceWith(l); box.append(el(`<p class="pt-v ${ok ? 'ok' : 'ko'}">${ok ? '正解' : '「%」ではありません'.replace('%', () => { const x = b.dataset.v; return esc(curly(x)) || 'なし' })}</p>`), el(`<p class="pt-w">${rich(i.why || '')}</p>`)); say(aud(i), i.full, { onWord: l.light });
         const nx = el(`<button class="btn">${n + 1 < Q.length ? '次へ' : '練習に戻る'}</button>`); nx.onclick = () => { Snd.stop(); ++n < Q.length ? ask() : w.close() }; bar.replaceChildren(nx)
       }
-    }; const score = (i, ok) => { const o = L(); o.seen[i.id] = Date.now(); countDay('q'); if (ok) countDay('ok'); save() }; ask()
+    }; const score = (i, ok) => { const o = L(); o.seen[i.id] = Date.now(); Jour.ans('d:' + i.id, ok); countDay('q'); if (ok) countDay('ok'); save() }; ask()
   },
   words(i) { const d = el(`<div class="ptx"><h3 lang="${i.lang}">${esc(curly(i.right))}</h3></div>`); d.append(this.vocab(i)); return sheet(d, { onClose: () => Snd.stop() }) }
 };
