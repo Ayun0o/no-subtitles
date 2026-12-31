@@ -9,6 +9,8 @@ Reconnaissance vocale, dans le téléphone :
 
 Une partie des prononciations du français (`data/ph_fr.js`) vient du Wiktionnaire anglais, par [WikiPron](https://github.com/CUNY-CL/wikipron), sous licence CC BY-SA.
 
-Mots et expressions du dictionnaire, voix de synthèse : [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0) et [Piper](https://github.com/rhasspy/piper), voix fr_FR-siwis d'après le [corpus SIWIS](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0).
+Quatre mots anglais du dictionnaire : voix de synthèse [Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0).
+
+Vignettes des thèmes : [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Microsoft (licence MIT).
 
 Images et autres voix générées par IA.

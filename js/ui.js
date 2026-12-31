@@ -7,7 +7,7 @@ const UI = {
   walk(n) { if (n.nodeType === 3) return this.text(n); if (n.nodeType !== 1) return; this.attr(n); n.querySelectorAll('[aria-label],[placeholder]').forEach(e => this.attr(e)); const w = document.createTreeWalker(n, 4); const L = []; while (w.nextNode()) L.push(w.currentNode); L.forEach(x => this.text(x)) },
   async set() {
     if (S.ui !== 'fr') { this.o && this.o.disconnect(); this.o = null; document.documentElement.lang = 'ja'; const a = ['ホーム', '練習', '単語', '聞こえた', '質問', '会話', '物語']; $$('#dock button span').forEach((x, i) => x.textContent = a[i]); return }
-    if (!window.UI_FR) await new Promise(r => { const s = document.createElement('script'); s.src = 'data/ui_fr.js'; s.onload = s.onerror = r; document.head.append(s) }); this.d = window.UI_FR; if (!this.d) return; document.documentElement.lang = 'fr';
+    if (!window.UI_FR) await new Promise(r => { const s = document.createElement('script'); s.src = 'data/ui_fr.js'; s.onload = s.onerror = r; document.head.append(s) }); this.d = window.UI_FR; if (!this.d) return; (window.BIGG || []).concat(THEMES.filter(t => t.g)).forEach(t => { this.d.t[t.ja] = this.d.t[t.ja] || t.fr }); this.d.t['テーマの種類'] = 'Familles de thèmes'; document.documentElement.lang = 'fr';
     if (!this.o) { this.o = new MutationObserver(m => m.forEach(x => { if (x.type === 'childList') x.addedNodes.forEach(n => this.walk(n)); else if (x.type === 'characterData') this.text(x.target); else this.attr(x.target) })); this.o.observe($('#app'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'placeholder'] }) } this.walk($('#app'))
   }
 };
