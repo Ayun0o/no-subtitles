@@ -1,6 +1,6 @@
 // Who are you talking to? The same thing is not said the same way to a friend, to a neighbour, to a boss. By ear first: who is this for? Then the other way round.
 const RT = {
-  fr: { t: 'À qui tu parles', s: (a, b) => a ? `${a} sur ${b}` : 'Ami, voisin ou chef ?', who: 'À qui on dit ça ?', how: 'Comment tu lui dis ?', p: ['Un ami', 'Quelqu’un que tu connais peu', { c: 'Ton chef', b: 'Ta belle-mère' }], sp: ['Ami', 'Voisin', { c: 'Chef', b: 'Belle-mère' }], next: 'Suivant', back: 'Arrêter', end: 'Série finie', res: (a, b) => `${a} sur ${b}`, more: 'Une autre série', all: n => `${n} situations sur 60`, again: 'Réécouter', weak: 'À réécouter' },
+  fr: { t: 'À qui tu parles', s: (a, b) => a ? `${a} sur ${b}` : 'Ami, voisin ou chef ?', who: 'À qui on dit ça ?', how: 'Comment tu lui dis ?', p: ['Un ami', 'Quelqu’un que tu connais peu', { c: 'Ton chef', b: 'Ta belle-mère' }], sp: ['Ami', 'Voisin', { c: 'Chef', b: 'Belle-mère' }], next: 'Suivant', back: 'Arrêter', end: 'Série finie', res: (a, b) => `${a} sur ${b}`, more: 'Une autre série', all: n => `${n} situation${n > 1 ? 's' : ''} sur 60`, again: 'Réécouter', weak: 'À réécouter' },
   ja: { t: 'だれに言う？', s: (a, b) => a ? `${b}のうち ${a}` : '友だち？ 上司？', who: 'だれに話していますか？', how: 'なんと言いますか？', p: ['友だち', 'あまり知らない人', { c: '上司', b: '義理のお母さん' }], sp: ['友だち', '近所の人', { c: '上司', b: 'お義母さん' }], next: 'つぎへ', back: 'やめる', end: 'おしまい', res: (a, b) => `${b}問中 ${a}問`, more: 'もう8問', all: n => `60のうち ${n}、できました`, again: 'もう一度聞く', weak: 'もう一度聞きたいもの' }
 };
 const rt = () => RT[JFR || S.ui === 'fr' ? 'fr' : 'ja'];
@@ -20,7 +20,7 @@ VIEWS.reg = v => {
     else v.innerHTML = `<section class="pan jqp">${bar()}<div class="rgw">${bust(Reg.face(q.k, w))}<div><b>${Reg.lab(q.k, w)}</b><p>${esc(curly(it))}</p></div></div><h3 class="rgh">${T.how}</h3><div class="rgc">${shuffle([0, 1, 2]).map(k => `<div class="rgl"><button data-k="${k}">${Reg.w(X[k])}</button><button class="rb" data-pl="${k}" aria-label="${T.again}">${ic('volume-2')}</button></div>`).join('')}</div></section>${foot('<div class="jqr"></div>')}`;
     if (q.t === 'who') { band = new Band($('.rgb', v)); band.say(Reg.id(q.i, q.k), [X[q.k], it]) } else band = null;
     v.onclick = async e => {
-      const z = s => e.target.closest(s); if (z('[data-x]')) return Nav.go('g_speak'); const pl = z('[data-pl]'); if (pl) { Snd.stop(); return void say(Reg.id(q.i, +pl.dataset.pl), X[+pl.dataset.pl]) } const b = z('[data-k]'); if (!b || over) return; const k = +b.dataset.k; if (k !== q.k) { b.classList.add('no'); Fx.strike(); tried++; Snd.stop(); return void say(Reg.id(q.i, k), X[k]) }
+      const z = s => e.target.closest(s); if (z('[data-x]')) return Nav.go('g_speak'); const pl = z('[data-pl]'); if (pl) { Snd.stop(); return void say(Reg.id(q.i, +pl.dataset.pl), X[+pl.dataset.pl]) } const b = z('.rgp [data-k], .rgl [data-k]'); if (!b || over) return; const k = +b.dataset.k; if (k !== q.k) { b.classList.add('no'); Fx.strike(); tried++; Snd.stop(); return void say(Reg.id(q.i, k), X[k]) }
       over = 1; b.classList.add('good'); Fx.pencil(); Jour.ans('w:' + q.i + q.t + q.k, !tried); countDay('q'); if (!tried) { countDay('ok'); good++; D[q.i] = Date.now() } else bad.push(q); save(); await wait(520); if (!gone) card(q)
     }
   };
