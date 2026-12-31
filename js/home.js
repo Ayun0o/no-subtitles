@@ -3,6 +3,11 @@ const FOCUS = { m_salle: [50, 58], s_stoop: [52, 46], s_ruth: [52, 37], s_room: 
 const focus = id => { const f = FOCUS[id] || [50, 45]; return f[0] + '% ' + f[1] + '%' };
 const WD = '日月火水木金土';
 const WALL = {
+  enq: { img: 'x_taxi', get t() { return qt().t }, s: () => qt().s(Enq.solved()) },
+  radio: { img: () => SHOW[S.lang].m, get t() { return lt().radio }, s: () => lt().rs(Longs.heard('radio')) },
+  soir: { img: 'f_rer', get t() { return lt().soir }, s: () => lt().ss(Longs.heard('soir')) },
+  feuil: { img: () => { const x = Series.cur(); return x.eps[Math.min(Series.at(x), x.eps.length - 1)].img }, get t() { return gt().fe }, s: () => esc(curly(Series.t(Series.cur()))) },
+  reg: { img: 'x_office', get t() { return rt().t }, s: () => rt().s(Reg.done(), Reg.all().length) },
   heard: { img: 'x_lost', t: '聞こえた！', s: () => '聞いた言葉を言うと、意味がわかる' },
   talk: { img: () => S.lang === 'en' ? 't_nora' : 't_antoine', t: '会話', s: () => S.lang === 'en' ? 'ノラと話す' : 'アントワーヌと話す' },
   story: { img: () => S.lang === 'en' ? 's_ruth2' : 'f_stairs', t: '物語', s: () => storyState() },
@@ -18,8 +23,8 @@ const WALL = {
 };
 // the front page only has these: the microphone, then four doors. Three of them open on a page with what belongs together
 const GROUPS = {
-  g_speak: { img: () => wallImg('talk'), t: '話す', k: ['talk', 'diary', 'pron'], s: () => '会話・日記・発音' },
-  story: null,
+  g_speak: { img: () => wallImg('talk'), t: '話す', k: ['talk', 'reg', 'diary', 'pron'], s: () => '会話・日記・発音' },
+  g_story: { img: () => wallImg('story'), t: '聞く', k: ['story', 'enq', 'radio', 'soir', 'feuil'], s: () => '物語・事件・ラジオ' },
   g_study: { img: 'x_studio', t: '学ぶ', k: ['learn', 'drill', 'test'], s: () => { const n = missDue().length; return n ? `間違い直し ${n}問` : 'レッスン・練習・テスト' } },
   g_words: { img: 'h_words', t: '言葉', k: ['slang', 'themes', 'words', 'ask'], s: () => { const n = dueCards().length; return n ? `復習 ${n}` : S.lang === 'fr' ? '表現・テーマ・単語帳' : 'テーマ・単語帳・質問' } }
 };

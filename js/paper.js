@@ -8,7 +8,7 @@ const MIX = {
   m_devroom: { b: 's_ruth', c: [['s_stoop', 50, 0, 1]] }, m_postduo: { b: 's_post', c: [['s_ruth', 34, -4, .82], ['s_roof', 66, -9, .84]] }, m_devtheo: { b: 's_roof', c: [['s_roof', 34, -12, .84], ['s_theo', 66, -10, .82]] }, m_devtheo2: { b: 's_cinema', c: [['s_projector', 33, -5, .82], ['s_theo', 66, -9, .82]] }, m_theoproj: { b: 's_cinema', c: [['s_theo', 50, 0, 1]] }, m_gerardmer: { b: 'f_mer', c: [['f_stairs', 50, 0, 1]] }
 };
 function living(id, { cls = '', lazy, full } = {}) {
-  const s = full ? '' : '_s', z = lazy ? 'loading="lazy"' : '', m = MIX[id], fig = (f, st) => `<div class="ctw"><div class="ctp"${st ? ` style="${st}"` : ''}><div class="ctn" style="transform-origin:${feet(f)}"><img class="ct" src="c/${f}${s}.webp" alt="" ${z} draggable="false" style="transform-origin:${feet(f)};animation-delay:-${(f.charCodeAt(2) * 37 + f.length * 91) % 2900}ms"></div></div></div>`;
+  const s = full ? '' : '_s', z = lazy ? 'loading="lazy"' : '', m = MIX[id], fig = (f, st) => `<div class="ctw"><div class="ctp"${st ? ` style="${st}"` : ''}><div class="ctn" style="transform-origin:${feet(f)}"><img class="ct" src="c/${f}.webp" alt="" ${z} draggable="false" style="transform-origin:${feet(f)};animation-delay:-${(f.charCodeAt(2) * 37 + f.length * 91) % 2900}ms"></div></div></div>`;
   return `<div class="liv pap ${cls}" data-liv="${id}"><img class="bk" src="b/${m ? m.b : id}${s}.webp" alt="" ${z} draggable="false">${m ? m.c.map(([f, x, y, k]) => { const b = BOX[f]; return fig(f, `transform-origin:${feet(f)};transform:translate(${(x - (b[0] + b[2]) / 2).toFixed(1)}%,${y}%) scale(${k})`) }).join('') : fig(id)}</div>`
 }
 const wake = () => { };

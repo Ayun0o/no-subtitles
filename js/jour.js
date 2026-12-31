@@ -59,7 +59,7 @@ const Jour = {
   name(l, k, ref) {
     const J = !JFR && S.ui !== 'fr', ti = x => x && (J ? x.ja : x.title || x.t || x.ja); let n = '';
     if (k === 'l') { const x = JFR ? LESS.find(y => y.id === ref) : LESS[l].find(y => y.id === ref); n = x ? J ? x.ja : JFR ? rich(x.t, 1) : esc(curly(x.t)) : ''; return n }
-    if (k === 'h') n = ti([...(TOLD[l] || []), ...Series.all(l).flatMap(x => x.eps)].find(x => x.id === ref)); if (k === 's') n = ti(SCENES[l].find(x => x.id === ref)); if (k === 'g') { const x = talkOf(l).find(y => y.id === ref); n = x ? JFR ? x.ja : ti(x) : '' } if (k === 'f') { n = ti(story(l).chapters.find(x => x.id === ref)) } if (k === 't') n = ref; return n ? esc(curly(String(n))) : ''
+    if (k === 'h') n = ti([...(TOLD[l] || []), ...Series.all(l).flatMap(x => x.eps), ...((window.LONG || {})[l] || []), ...((window.ENQ || {})[l] || []).map(x => ({ id: 'q' + x.id, t: x.t, ja: x.ja })), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => ({ id: 'g' + i, t: RT.fr.t, ja: RT.ja.t }))].find(x => x.id === ref)); if (k === 's') n = ti(SCENES[l].find(x => x.id === ref)); if (k === 'g') { const x = talkOf(l).find(y => y.id === ref); n = x ? JFR ? x.ja : ti(x) : '' } if (k === 'f') { n = ti(story(l).chapters.find(x => x.id === ref)) } if (k === 't') n = ref; return n ? esc(curly(String(n))) : ''
   },
   // the whole of a day, put together again
   of(d) {
