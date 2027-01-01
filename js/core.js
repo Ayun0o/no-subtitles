@@ -245,8 +245,8 @@ const AI = {
 };
 const parts = s => s.split('||').map(x => x.trim());
 const learner = () => S.lang === 'en'
-  ? `The learner is a Japanese woman of 30 who lives near Paris. She speaks everyday English at level ${lvText(L().lv)} on a scale where 1.0 is beginner, 2.0 is A2, 3.0 is B1, 4.0 is B2. She can hold a conversation, but lacks vocabulary, is not used to hearing fast speech, and makes typical Japanese-speaker mistakes. She is an intelligent adult: never childish, never gushing.${wanted()}`
-  : `The learner is a Japanese woman of 30 who lives near Paris. She is learning French, level ${lvText(L().lv)} on a scale where 1.0 is beginner, 2.0 is A2, 3.0 is B1. She needs it for daily life in France: shops, doctors, neighbours, paperwork, her dog. She is an intelligent adult: never childish, never gushing.${wanted()}`;
+  ? `The learner is a Japanese speaker. She speaks everyday English at level ${lvText(L().lv)} on a scale where 1.0 is beginner, 2.0 is A2, 3.0 is B1, 4.0 is B2. She can hold a conversation, but lacks vocabulary, is not used to hearing fast speech, and makes typical Japanese-speaker mistakes. She is an intelligent adult: never childish, never gushing.${wanted()}`
+  : `The learner is a Japanese speaker. She is learning French, level ${lvText(L().lv)} on a scale where 1.0 is beginner, 2.0 is A2, 3.0 is B1. She needs it for daily life in France: shops, doctors, neighbours, paperwork, her dog. She is an intelligent adult: never childish, never gushing.${wanted()}`;
 const LN = () => S.lang === 'fr' ? 'French' : 'English';
 // the words she starred, said again here and there by whoever talks with her
 const wanted = () => { const w = Object.values(L().cards).filter(c => c.x !== 1 && !c.x && c.en && c.en.length < 40).sort((a, b) => b.t - a.t).slice(0, 14).map(c => c.en); return w.length > 2 ? ` Words and expressions she chose to learn: ${w.join('; ')}. When it is natural, and never more than one per answer, use one of them.` : '' };

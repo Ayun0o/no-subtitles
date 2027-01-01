@@ -13,4 +13,6 @@ Quatre mots anglais du dictionnaire : voix de synthèse [Kokoro](https://github.
 
 Vignettes des thèmes : [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Microsoft (licence MIT).
 
+Dans `furigana/` : la même application à l'envers, pour apprendre le japonais depuis le français.
+
 Images et autres voix générées par IA.
