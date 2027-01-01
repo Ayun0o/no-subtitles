@@ -1,0 +1,12 @@
+// The way back: one button, always at the same place under the thumb, on every screen. And the place she was at is kept when the page opens again by itself
+const Trail = {
+  s: [], up: { talk: 'g_speak', reg: 'g_speak', diary: 'g_speak', pron: 'g_speak', story: 'g_story', enq: 'g_story', radio: 'g_story', soir: 'g_story', feuil: 'g_story', learn: 'g_study', drill: 'g_study', test: 'g_study', kanji: 'g_study', slang: 'g_words', themes: 'g_words', words: 'g_words', ask: 'g_words', scene: 'guichet' },
+  back() { const n = this.s.pop() || this.up[Nav.scr]; Nav.go(n && VIEWS[n] && n !== Nav.scr ? n : 'home', { way: 1 }) },
+  paint() { const b = $('#dock button'), h = Nav.scr === 'home'; if (!b || b.dataset.w === (h ? 'h' : 'b')) return; b.dataset.w = h ? 'h' : 'b'; b.firstElementChild.replaceWith(el(ic(h ? 'house' : 'arrow-left'))); $('span', b).textContent = h ? 'ホーム' : '戻る' },
+  // where she is, kept beside everything else: a new version or the question about the microphone opens the page again
+  put(x) { if (!x || !VIEWS[x.scr]) return; try { x.scr === 'home' ? localStorage.removeItem(KEY + '.at') : localStorage.setItem(KEY + '.at', JSON.stringify({ scr: x.scr, arg: x.arg, l: S.lang, t: Date.now() })) } catch (e) { } },
+  was() { try { const x = JSON.parse(localStorage.getItem(KEY + '.at') || 'null'); return x && VIEWS[x.scr] && x.scr !== 'home' && x.l === S.lang && Date.now() - x.t < 9e5 ? x : null } catch (e) { return null } },
+  again(x) { if (!x || $('.shw')) return; this.put(x); const w = sheet(`<h3>さっきの続きから始めますか？</h3><div class="two"><button class="btn line" data-no>ホームへ</button><button class="btn" data-go>つづける</button></div>`, { onClose: () => 0 }); $('[data-no]', w).onclick = () => { this.put({ scr: 'home' }); w.close() }; $('[data-go]', w).onclick = () => { w.close(); Nav.go(x.scr, { still: 1, arg: x.arg }) } }
+};
+{ const go = Nav.go; Nav.go = function (name, o = {}) { const from = this.scr; if (name === 'home') Trail.s = []; else if (!o.way && from !== name && from !== 'home') { const i = Trail.s.indexOf(name); if (i >= 0) Trail.s.length = i; else Trail.s.push(from) } let a = o.arg; try { if (a && JSON.stringify(a).length > 400) a = undefined } catch (e) { a = undefined } Trail.put({ scr: name, arg: a }); const r = go.call(this, name, o); Trail.paint(); return r } }
+addEventListener('pagehide', () => { const x = Trail.was(); if (x && Nav.scr === x.scr) Trail.put(x) });

@@ -99,7 +99,7 @@ Object.assign(Mic, {
   stop() { this.s && this.s.stop() }, cut() { const s = this.s; this.s = null; s && s.cut() },
   listen({ lang, onText, onEnd }) { return this.open({ lang, onText, onEnd: t => onEnd(t, this.dead), onCut: () => onEnd('', this.dead), hand: true }) },
   // allowing the microphone reloads the page: she comes back where she was
-  async ask(back) { S.back = { ...(back || { scr: Nav.scr }), t: Date.now() }; save(1); await this.allow(); delete S.back; save() }
+  async ask(back) { Trail.put(back || Trail.was()); S.back = { ...(back || { scr: Nav.scr }), t: Date.now() }; save(1); await this.allow(); delete S.back; save() }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && Mic.s) Mic.s.rest() });
 
@@ -124,6 +124,7 @@ const Ready = {
 // ready(): the answers already written for this moment (null: not yet), more(): others. mute(): what happens when she cannot speak and there is nothing to choose from in the bar.
 // onDone(text, { by: 'voice' | 'type' | 'pick', a, from }), onLive(text), judge(text, alts, end) → true when the answer can be taken at once
 function turnBar({ hints = [], back, onDone, onLive, judge: take, open = true, typing = true, ready, more, mute, seen, alts, voice, ph, hear }) {
+  if (back && window.Trail !== 0 && typeof Trail !== 'undefined') Trail.put(back);
   const shut = () => Mic.dead || (!voice && hush()); let since = 0; // voice: a screen made for speaking keeps its microphone, even if she could not speak elsewhere
   const b = el(`<div class="turn"><p class="tkt" aria-live="polite" lang="${S.lang}"></p><div class="hints" hidden></div><div class="tkr"><button class="rb" data-k="hint" aria-label="ヒント">${ic('lightbulb')}</button><button class="mic big" data-k="mic" aria-label="話す">${ic('mic')}</button><button class="rb" data-k="type" aria-label="文字で答える">${ic('keyboard')}</button></div><p class="tks" aria-live="polite"></p><div class="rdy" hidden><div></div><div class="rdr">${seeBtn()}<button class="chip" data-k="more" hidden>${ic('refresh-cw')}<span>別の答え</span></button><button class="chip" data-k="talk" aria-label="話す">${ic('mic')}</button><button class="chip" data-k="type" aria-label="文字で答える">${ic('keyboard')}</button></div></div><div class="rdr low">${seen ? seeBtn() : ''}<button class="cant" data-k="cant" hidden></button><button class="cant" data-k="redo" hidden>${ic('rotate-ccw')}<span>言い直す</span></button></div></div>`);
   const show = x => { t.textContent = curly(x); t.scrollTop = 1e6 }, t = $('.tkt', b), st = $('.tks', b), mic = $('[data-k=mic]', b), H = $('.hints', b), R = $('.rdy', b), O = R.firstElementChild, C = $('.cant', b), again = $('.low [data-k=redo]', b); let on = false, lit = false, end = false, down = 0, at = 0, now = '', held = '', msg = '', done = false, typed = null, way = 'mic', list = null, tk = 0;
