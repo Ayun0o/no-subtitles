@@ -15,9 +15,11 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- saved state: one set of words, levels and mistakes per language ---------- */
 const KEY = 'nosubs.v1';
 const freshLang = lv => ({ lv, sk: {}, seen: {}, miss: {}, cards: {}, look: {}, ask: [], talk: [], story: {}, gen: [], n: 0, best: 0 });
-const freshState = () => ({ v: 1, u: 0, lang: 'en', name: 'Tomomi', sub: 1, slow: 0, hands: 1, quiet: 0, days: {}, en: freshLang(2.3), fr: freshLang(1.0) });
+// an app of one language only says which (window.ONE); without it, both are here and she switches
+const freshState = () => ({ v: 1, u: 0, lang: window.ONE || 'en', name: 'Tomomi', sub: 1, slow: 0, hands: 1, quiet: 0, days: {}, en: freshLang(2.3), fr: freshLang(1.0) });
 let S = freshState();
 try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); S = Object.assign(freshState(), o); S.en = Object.assign(freshLang(2.3), o.en); S.fr = Object.assign(freshLang(1.0), o.fr) } } catch (e) { }
+if (window.ONE) S.lang = ONE;
 const L = () => S[S.lang];
 let saveT = 0;
 function save(now) {
@@ -55,7 +57,7 @@ const Sync = {
         const n = Object.assign(freshState(), JSON.parse(JSON.stringify(m)));
         n.en = parts[1] && parts[1].exists ? Object.assign(freshLang(2.3), JSON.parse(parts[1].data().j)) : S.en;
         n.fr = parts[2] && parts[2].exists ? Object.assign(freshLang(1.0), JSON.parse(parts[2].data().j)) : S.fr;
-        this.days(n.days, S.days); S = n; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { }
+        this.days(n.days, S.days); S = n; if (window.ONE) S.lang = ONE; try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { }
         if (document.body.dataset.scr === 'home') Nav.go('home', { still: 1 });
       } else if (S.u) { if (m) this.days(S.days, m.days); this.push() }
     } catch (e) { }
