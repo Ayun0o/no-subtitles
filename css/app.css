@@ -444,3 +444,6 @@ button { cursor: pointer; touch-action: manipulation; text-align: inherit } h1, 
 
 /* an app of one language: the way to the other one */
 .olang { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 48px; border-radius: 24px; background: rgba(255, 249, 247, .12); color: inherit; font-weight: 700; text-decoration: none } .olang .ic { width: 18px; height: 18px } .sw0:empty { display: none }
+/* words of a line already heard */
+.opt .jw { transition: color .2s } .opt .jw.ok { color: #1d7a46; text-decoration: underline; text-decoration-color: rgba(29, 122, 70, .45); text-decoration-thickness: 2px; text-underline-offset: 4px }
+.pk .ab { position: relative } .pk .ab:has(.abp) { padding-right: 58px } .pk .abp { position: absolute; right: 8px; top: 50%; transform: translateY(-50%) }

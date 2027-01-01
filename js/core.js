@@ -129,8 +129,9 @@ const Hear = {
 };
 const Voice = {
   tts: null, tok: 0, told: 0,
-  async init() { try { this.tts = window.claude && window.claude.use ? await window.claude.use('tts') : null } catch (e) { this.tts = null } },
-  stop() { this.tok++; try { this.tts && this.tts.stop && this.tts.stop().catch(() => { }) } catch (e) { } try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel() } catch (e) { } },
+  // in Safari and on a phone, the voice of the page waits for a button of its own, drawn elsewhere, and nothing is heard meanwhile: there, the voice of the device speaks first
+  plat: null, async init() { try { const t = window.claude && window.claude.use ? await window.claude.use('tts') : null, saf = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Safari/.test(navigator.userAgent) && !/Chrom|Edg|Android/.test(navigator.userAgent)) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); if (!t) return; if (saf || /Firefox/.test(navigator.userAgent)) this.plat = t; else this.tts = t } catch (e) { this.tts = null } },
+  stop() { this.tok++; try { const t = this.pon && (this.tts || this.plat); this.pon = 0; if (t && t.stop) this.stp = Promise.resolve(t.stop()).catch(() => { }) } catch (e) { } try { if (speechSynthesis.speaking || speechSynthesis.pending) { speechSynthesis.cancel(); this.cut = Date.now() } } catch (e) { } },
   best(lang, who) {
     const man = /^(m|m2|antoine)$/.test(who || ''), M = /\b(aaron|daniel|thomas|nicolas|david|mark|guy|paul|henri|claude|gordon|arthur|james|ryan|alex)\b/i, F = /\b(samantha|ava|allison|zoe|susan|karen|moira|audrey|am[eé]lie|marie|aurelie|aurélie|zira|jenny|aria|hortense|denise|julie|google)\b/i; let v = []; try { v = speechSynthesis.getVoices() } catch (e) { } v = v.filter(x => x.lang.replace('_', '-').toLowerCase().startsWith(lang));
     const score = x => (/natural|neural|premium|enhanced|siri/i.test(x.name) ? 6 : 0) + (/google/i.test(x.name) ? 4 : 0) + (/samantha|ava|allison|zoe|audrey|amelie|amélie|thomas|marie/i.test(x.name) ? 3 : 0) + (/en-us|fr-fr/i.test(x.lang) ? 2 : 0) + ((man ? M : F).test(x.name) ? 3 : (man ? F : M).test(x.name) ? -2 : 0) - (/albert|bad|bells|boing|bubbles|cellos|fred|jester|organ|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|junior|ralph|kathy/i.test(x.name) ? 20 : 0);
@@ -143,13 +144,17 @@ const Voice = {
     const est = words.map(w => .09 + w.length * .052 + (/[.!?…]$/.test(w) ? .28 : /[,;:]$/.test(w) ? .14 : 0));
     const at = ms => { let s = ms / 1000 * slow, i = 0; while (i < est.length && s > est[i]) { s -= est[i]; i++ } return i };
     const clock = () => { const t0 = performance.now(); const f = () => { if (this.tok !== me) return; onWord && onWord(Math.min(at(performance.now() - t0), words.length - 1)); requestAnimationFrame(f) }; f() };
+    // a stop still on its way would silence the next sentence: it is waited for
+    if (this.tts && this.stp) { const s = this.stp; this.stp = null; await Promise.race([s, wait(400)]); if (this.tok !== me) return false }
     if (this.tts) {
       let off = () => { }, o2 = () => { }; try {
         off = this.tts.onPosition(({ ms }) => { if (this.tok === me) onWord && onWord(Math.min(at(ms), words.length - 1)) }) || off; o2 = this.tts.onState(({ state }) => { if (state === 'speaking' && this.tok === me) onStart && onStart() }) || o2;
-        await this.tts.speak(text, { language: lang, rate: slow, voice: /^(antoine|m2?|me|dev|victor|gerard|momo|dasilva)$/.test(who || '') ? 'rounded' : 'airy' }); off(); o2(); if (this.tok === me) onWord && onWord(1e4); return true
-      } catch (e) { try { off(); o2() } catch (x) { } if (this.tok !== me || (e && e.code === 'stopped')) return false; if (e && e.code === 'not_granted') this.tts = null }
+        this.pon = 1; await this.tts.speak(text, { language: lang, rate: slow, voice: /^(antoine|m2?|me|dev|victor|gerard|momo|dasilva)$/.test(who || '') ? 'rounded' : 'airy' }); off(); o2(); if (this.tok === me) { this.pon = 0; onWord && onWord(1e4) } return true
+      } catch (e) { try { off(); o2() } catch (x) { } if (this.tok !== me || (e && e.code === 'stopped')) return false; this.pon = 0; if (e && e.code === 'not_granted') { this.tts = null; onWord && onWord(1e4); return this.none() } }
     }
     if (!('speechSynthesis' in window)) { onWord && onWord(1e4); return this.none() }
+    // a phone forgets a sentence that comes right after another one was cut
+    { const g = 90 - (Date.now() - (this.cut || 0)); if (g > 0) { await wait(g); if (this.tok !== me) return false } }
     // the voice of the device; if nothing starts, a button asks for one touch, then we give up quietly
     return new Promise(res => {
       let tries = 0, over = false; const fin = ok => { if (over) return; over = true; if (this.tok === me) this.tok++; onWord && onWord(1e4); res(ok) };
@@ -158,7 +163,7 @@ const Voice = {
         const pos = []; { let p = 0; for (const w of words) { p = text.indexOf(w, p); pos.push(p); p += w.length } }
         u.onstart = () => { started = true; onStart && onStart(); setTimeout(() => { if (!b && this.tok === me) clock() }, 350) };
         u.onboundary = e => { if (e.name === 'sentence' || this.tok !== me) return; b = true; let i = 0; while (i + 1 < pos.length && pos[i + 1] <= e.charIndex) i++; onWord && onWord(i) };
-        const no = () => { if (over || started) return; if (this.tok !== me) return fin(false); if (tries < 2) { try { speechSynthesis.cancel() } catch (e) { } return Hear.show(go) } this.none(); fin(false) };
+        const no = () => { if (over || started) return; if (this.tok !== me) return fin(false); if (tries < 2) { try { speechSynthesis.cancel() } catch (e) { } return Hear.show(go) } if (this.plat) { over = true; this.pon = 1; return void this.plat.speak(text, { language: lang, rate: slow, voice: /^(antoine|m2?|me|dev|victor|gerard|momo|dasilva)$/.test(who || '') ? 'rounded' : 'airy' }).then(() => true, () => this.tok === me && this.none()).then(r => { this.pon = 0; onWord && onWord(1e4); res(!!r) }) } this.none(); fin(false) };
         u.onend = () => started ? fin(true) : no(); u.onerror = () => started ? fin(false) : no(); try { speechSynthesis.resume(); speechSynthesis.speak(u) } catch (e) { return no() } setTimeout(no, 2200)
       }; go()
     });

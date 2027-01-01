@@ -33,11 +33,11 @@ const Own = {
     M.s = s; this.on[id] = m => { if (s.over) return; if (m.e === 'text' && m.t !== s.cur) { s.cur = m.t; onText(m.t, [m.t]) } };
     this.ready(lang).then(() => { if (s.over) return; this.w.postMessage({ do: 'new', id, rate: 16000 }); s.up = true; s.pcm.forEach(d => this.w.postMessage({ do: 'audio', id, d }, [d.buffer])); s.pcm = []; if (s.wait) s.wait() }, () => { if (!s.over) { s.err = 'error'; s.fin() } });
     navigator.mediaDevices.getUserMedia({ audio: true }).then(async x => {
-      if (s.over || !c) { x.getTracks().forEach(t => t.stop()); return } st = x; if (c.state !== 'running') await Promise.race([c.resume().catch(() => { }), wait(500)]); if (s.over || !c) return; down = this.rate(c.sampleRate); pr = c.createScriptProcessor(4096, 1, 1); const z = c.createGain(); z.gain.value = 0; let lit = 0;
+      if (s.over || !c) { x.getTracks().forEach(t => t.stop()); return } st = x; M.good = 1; if (c.state !== 'running') await Promise.race([c.resume().catch(() => { }), wait(500)]); if (s.over || !c) return; down = this.rate(c.sampleRate); pr = c.createScriptProcessor(4096, 1, 1); const z = c.createGain(); z.gain.value = 0; let lit = 0;
       // nothing at all from the microphone, not even the noise of the room: next time the phone's own recogniser takes over
       s.df = setTimeout(() => { if (s.over || s.mx > 0) return; this.log({ sourd: c ? c.state : '-', sr: c ? c.sampleRate : 0 }); this.deaf = (this.deaf || 0) + 1; if (this.deaf > 1 && SR) this.bad = true; if (this.w) this.w.postMessage({ do: 'drop', id }); s.fin('deaf') }, 3500);
       pr.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0); let q = 0; for (let i = 0; i < d.length; i += 8) { const a = Math.abs(d[i]); if (a > q) q = a } if (q > s.mx) s.mx = q; if (q) this.deaf = 0; onLevel(q); if (!lit) { lit = 1; onLive() } send(down(d)) }; c.createMediaStreamSource(x).connect(pr); pr.connect(z); z.connect(c.destination)
-    }, e => { if (s.over) return; this.log({ refus: e && e.name }); s.err = 'blocked'; M.dead = true; s.fin() }); return true
+    }, e => { if (s.over) return; this.log({ refus: e && e.name }); if (M.good) s.err = 'error'; else { s.err = 'blocked'; M.dead = true } s.fin() }); return true
   },
   // heard again among the sentences that could be said here: only believed when it sounds like what was heard freely
   near(a, t, l) { if (!Ph.T[l]) return false; if (!t) return false; const x = Ph.of(a, l), y = Ph.of(t, l); return Ph.pair(y, x, l).c / Math.max(3, x.length) < .42 }

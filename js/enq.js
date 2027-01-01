@@ -75,7 +75,7 @@ class Case {
   }
   // a question said aloud: the closest of the three is asked
   hear(b, s, ask) {
-    if (this.mic) return Mic.stop(); if (Mic.can === 'ask') return Mic.ask({ scr: 'enq' }); Snd.stop(); const list = s.q.map(x => x[0]); let end = 0; const stop = () => { this.mic = 0; b.classList.remove('live') }; const take = (a, fin) => { const q = Ear.best(list, a); if (q.i >= 0 && q.s > (fin ? .45 : .86)) { end = 1; stop(); Mic.cut(); countDay('v'); ask(q.i); return true } };
+    if (this.mic) return Mic.stop(); if (Mic.can === 'ask') return Mic.ask({ scr: 'enq' }); Snd.stop(); const list = s.q.map(x => x[0]), mk = s.k + S.lang, M = this.mem && this.mem[0] === mk ? this.mem[1] : (this.mem = [mk, Ear.memo(list)])[1]; let end = 0; const stop = () => { this.mic = 0; b.classList.remove('live') }; const take = (a, fin) => { const q = M.hear(a, !!fin); if (fin ? q.yes : q.yes && q.s > .86) { end = 1; M.forget(); stop(); Mic.cut(); countDay('v'); ask(q.i); return true } };
     this.mic = Mic.open({ hand: true, hear: [list.map(plain)], onLive: () => b.classList.add('live'), onCut: stop, onText: (x, a) => { if (!end) take(a) }, onEnd: (x, why, a) => { stop(); if (end || this.gone) return; if (!x || !take(a, 1)) toast(this.T.nope) } }); if (this.mic) toast(this.T.saying, 1)
   }
   /* the notebook: everything heard so far, to be heard again */
