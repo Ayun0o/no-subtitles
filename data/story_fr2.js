@@ -41,6 +41,7 @@ window.STORY_FR.chapters.push({
     { t: 'say', id: 'f2_m7', who: 'momo', img: 'm_momo2', en: "Poireau ! Mon Poireau ! Et… c'est qui, ça ?", ja: 'ポワロ！ うちのポワロ！ で……これは、誰？', g: [["c'est qui, ça", 'これは誰？（くだけた言い方）']] },
     { t: 'free', id: 'f2_f3', ja: '子猫に、名前をつけて。理由も、ひとこと。', hints: ["On l'appelle…", "Il s'appelle…", 'Parce que…'], models: ["On l'appelle Oignon. Avec Poireau, c'est parfait.", "Il s'appelle Croissant, parce qu'il est tout doré."], mja: ['オニオンにしましょう。ポワロと、ぴったりです。', '名前はクロワッサン。きつね色だから。'], tip: 'On l’appelle… は「〜と呼ぼう」。理由は parce que でつなぎます。' },
     { t: 'say', id: 'f2_m8', who: 'momo', en: 'Parfait ! Poireau, dis bonjour à ton copain.', ja: '完璧！ ポワロ、友達にあいさつして。', g: [['ton copain', '君の友達（くだけた言い方）']] },
+    { t: 'say', id: 'f2_m10', who: 'momo', en: 'Mais… qui va le prendre, ce chat ?', ja: 'でも……誰が引き取るの、この子猫？', g: [['qui va le prendre', '誰が引き取るか'], ['ce chat', 'この猫（文の最後で言い直す、話し言葉）']] },
     { t: 'pick', ja: '子猫は、誰のところへ？', opts: [
       { en: 'Chez moi, si vous voulez.', ja: 'うちで引き取る', go: [{ t: 'say', id: 'f2_n5a', who: 'nadia', en: 'Vous êtes sûre ? Il prend trois croissants au petit déjeuner.', ja: '本当に？ この子、朝ごはんにクロワッサン3つよ。', g: [['Vous êtes sûre', '本当に？ 確かですか？']] }] },
       { en: 'Et Gérard ?', ja: 'ジェラールはどうかと言う', go: [{ t: 'say', id: 'f2_m9', who: 'momo', en: "Gérard dit qu'il déteste les chats. Donc il va l'adorer.", ja: 'ジェラールは、猫が大嫌いだって言ってる。だから、絶対かわいがるよ。', g: [['déteste', '大嫌い'], ["il va l'adorer", '（それを）大好きになる']] }] },
